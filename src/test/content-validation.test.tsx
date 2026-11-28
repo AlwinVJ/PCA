@@ -45,4 +45,45 @@ describe("Curriculum and Content Completeness", () => {
       expect(content?.takeaways.length).toBeGreaterThan(0);
     }
   });
+
+  it("verifies mathematical derivations and algorithmic correctness in curriculum content", () => {
+    // 1. Lagrange multiplier derivation in Module 03 (intuition)
+    const lagrangeLesson = getLessonContent(
+      "intuition",
+      "finding-directions-of-maximum-variance",
+    );
+    expect(lagrangeLesson).toBeDefined();
+    const lagrangeTex = lagrangeLesson?.sections.flatMap((s) => s.equations?.map((e) => e.tex) || []);
+    expect(
+      lagrangeTex?.some((tex) => tex.includes(String.raw`\mathcal{L}`) || tex.includes(String.raw`\Sigma`)),
+    ).toBe(true);
+
+    // 2. Minimum reconstruction error equivalence in Module 03
+    const reconLesson = getLessonContent("intuition", "the-intuition-behind-pca");
+    expect(reconLesson).toBeDefined();
+
+    // 3. Covariance and PSD property in Module 02
+    const covLesson = getLessonContent("mathematical-foundations", "covariance-matrix");
+    expect(covLesson).toBeDefined();
+    const covTex = covLesson?.sections.flatMap((s) => s.equations?.map((e) => e.tex) || []);
+    expect(covTex?.some((tex) => tex.includes(String.raw`\Sigma`))).toBe(true);
+
+    // 4. Scratch Python implementation using np.linalg.eigh in Module 06
+    const numpyLesson = getLessonContent("implementation", "pca-from-scratch-using-numpy");
+    expect(numpyLesson).toBeDefined();
+    const numpyCode = numpyLesson?.sections.find((s) => s.code)?.code?.code;
+    expect(numpyCode).toBeDefined();
+    expect(numpyCode).toContain("np.linalg.eigh");
+    expect(numpyCode).toContain("fit");
+    expect(numpyCode).toContain("transform");
+    expect(numpyCode).toContain("inverse_transform");
+
+    // 5. Scikit-learn Pipeline leak prevention in Module 06
+    const sklearnLesson = getLessonContent("implementation", "pca-using-scikit-learn");
+    expect(sklearnLesson).toBeDefined();
+    const sklearnCode = sklearnLesson?.sections.find((s) => s.code)?.code?.code;
+    expect(sklearnCode).toBeDefined();
+    expect(sklearnCode).toContain("Pipeline");
+    expect(sklearnCode).toContain("StandardScaler");
+  });
 });

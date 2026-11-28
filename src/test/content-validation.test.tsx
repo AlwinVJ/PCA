@@ -48,14 +48,15 @@ describe("Curriculum and Content Completeness", () => {
 
   it("verifies mathematical derivations and algorithmic correctness in curriculum content", () => {
     // 1. Lagrange multiplier derivation in Module 03 (intuition)
-    const lagrangeLesson = getLessonContent(
-      "intuition",
-      "finding-directions-of-maximum-variance",
-    );
+    const lagrangeLesson = getLessonContent("intuition", "finding-directions-of-maximum-variance");
     expect(lagrangeLesson).toBeDefined();
-    const lagrangeTex = lagrangeLesson?.sections.flatMap((s) => s.equations?.map((e) => e.tex) || []);
+    const lagrangeTex = lagrangeLesson?.sections.flatMap(
+      (s) => s.equations?.map((e) => e.tex) || [],
+    );
     expect(
-      lagrangeTex?.some((tex) => tex.includes(String.raw`\mathcal{L}`) || tex.includes(String.raw`\Sigma`)),
+      lagrangeTex?.some(
+        (tex) => tex.includes(String.raw`\mathcal{L}`) || tex.includes(String.raw`\Sigma`),
+      ),
     ).toBe(true);
 
     // 2. Minimum reconstruction error equivalence in Module 03

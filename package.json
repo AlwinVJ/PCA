@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node scripts/prepare-gh-pages.mjs",
     "build:dev": "vite build --mode development",
+    "build:gh-pages": "vite build --base=/PCA/ && node scripts/prepare-gh-pages.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",

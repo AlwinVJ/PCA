@@ -61,7 +61,7 @@ export function LessonTemplate({
   const content = getLessonContent(module.slug, topic.slug);
 
   return (
-    <article className="mx-auto max-w-[46rem] px-6 pt-12 pb-8 md:px-10 md:pt-20">
+    <article className="mx-auto max-w-5xl px-6 pt-12 pb-8 sm:px-8 md:px-12 md:pt-20">
       <Breadcrumbs
         items={[
           {

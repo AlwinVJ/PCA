@@ -163,6 +163,12 @@ body {
 @utility prose-body {
   font-size: 1.0625rem;
   line-height: 1.8;
+  max-width: 48rem;
+}
+
+@utility content-wide {
+  max-width: 64rem;
+  width: 100%;
 }
 
 /* Equations wrap instead of scrolling horizontally */

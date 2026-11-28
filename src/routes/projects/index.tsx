@@ -24,7 +24,7 @@ export const Route = createFileRoute("/projects/")({
 
 function ProjectsPage() {
   return (
-    <div className="mx-auto max-w-4xl px-6 pt-12 md:px-10 md:pt-20">
+    <div className="mx-auto max-w-5xl px-6 pt-12 sm:px-8 md:px-12 md:pt-20">
       <Breadcrumbs
         items={[
           {

@@ -1,11 +1,45 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Compass } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Module, Topic } from "@/lib/curriculum";
+import { labStages, type Module, type Topic } from "@/lib/curriculum";
 import { Equation } from "./MathBlock";
 import { CodeBlock } from "./CodeBlock";
 import { FormattedText } from "./FormattedText";
 import { getLessonContent } from "@/content";
+
+function getRelatedLabStage(moduleSlug: string, topicSlug: string) {
+  const direct = labStages.find(
+    (s) => s.relatedLesson.module === moduleSlug && s.relatedLesson.topic === topicSlug,
+  );
+  if (direct) return direct;
+
+  if (topicSlug.includes("covariance")) return labStages[2];
+  if (topicSlug.includes("eigenvalue") || topicSlug.includes("eigenvector")) return labStages[3];
+  if (topicSlug.includes("mean-centering") || topicSlug.includes("mean-and-variance"))
+    return labStages[1];
+  if (
+    topicSlug.includes("principal-component") ||
+    topicSlug.includes("direction-of-maximum-variance")
+  )
+    return labStages[4];
+  if (
+    topicSlug.includes("projection") ||
+    topicSlug.includes("transforming-the-original-dataset") ||
+    topicSlug.includes("transform-the-data")
+  )
+    return labStages[5];
+  if (topicSlug.includes("explained-variance") || topicSlug.includes("scree-plot"))
+    return labStages[6];
+  if (topicSlug.includes("reconstruction") || topicSlug.includes("information-loss"))
+    return labStages[7];
+  if (
+    topicSlug === "what-is-pca" ||
+    topicSlug === "understanding-dimensionality-reduction-visually"
+  )
+    return labStages[0];
+
+  return undefined;
+}
 
 const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
@@ -59,6 +93,7 @@ export function LessonTemplate({
   next: Nav;
 }) {
   const content = getLessonContent(module.slug, topic.slug);
+  const relatedLabStage = getRelatedLabStage(module.slug, topic.slug);
 
   return (
     <article className="mx-auto max-w-5xl px-6 pt-12 pb-8 sm:px-8 md:px-12 md:pt-20">
@@ -126,6 +161,33 @@ export function LessonTemplate({
               ))}
             </ol>
           </section>
+
+          {relatedLabStage && (
+            <aside className="my-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-lg border border-interactive/50 bg-interactive/10 p-4 sm:p-5">
+              <div className="flex items-start gap-3.5">
+                <Compass className="h-5 w-5 text-interactive shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider font-semibold text-interactive">
+                    Interactive Experiment Available
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-foreground">
+                    Experiment with {relatedLabStage.title} in the Interactive PCA Lab
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5 max-w-xl">
+                    {relatedLabStage.description}
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/lab/$stage"
+                params={{ stage: relatedLabStage.slug }}
+                className="shrink-0 flex items-center gap-1.5 rounded-md bg-interactive px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:opacity-90 transition-opacity"
+              >
+                <span>Launch Visualizer</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </aside>
+          )}
 
           {content.sections.map((section, i) => (
             <section key={section.title}>

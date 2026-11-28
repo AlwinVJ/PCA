@@ -1,6 +1,5 @@
-import type * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 import { PcaIllustration } from "@/components/site/PcaIllustration";
 import { FlowLines, Wave } from "@/components/site/Wave";
 import { InlineMath } from "@/components/site/MathBlock";
@@ -91,6 +90,13 @@ function Index() {
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Link
+                to="/lab/$stage"
+                params={{ stage: "dataset-exploration" }}
+                className="inline-flex items-center gap-2 rounded-md bg-interactive px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
+              >
+                <Compass className="h-4 w-4" /> Interactive PCA Lab
+              </Link>
+              <Link
                 to="/learn/$module/$topic"
                 params={{ module: "introduction", topic: "what-is-pca" }}
                 className="inline-flex items-center gap-2 rounded-md bg-deep px-6 py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary"
@@ -102,7 +108,7 @@ function Index() {
                 params={{ module: "mathematical-foundations" }}
                 className="inline-flex items-center gap-2 rounded-md border border-deep/25 px-6 py-3.5 text-sm font-medium transition-colors hover:border-interactive hover:text-interactive"
               >
-                Explore the Mathematics
+                Explore Mathematics
               </Link>
             </div>
           </div>

@@ -26,8 +26,8 @@ export function CodeBlock({
   filename,
 }: {
   code: string;
-  language?: string;
-  filename?: string;
+  language?: string | undefined;
+  filename?: string | undefined;
 }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {

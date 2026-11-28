@@ -44,8 +44,11 @@ function ProjectsPage() {
       <h1 className="mt-5 max-w-2xl text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
         Practical Projects
       </h1>
-      <p className="prose-body mt-6 max-w-xl text-muted-foreground">
-        Project briefs placeholder. Each project walks from a problem statement to results.
+      <p className="prose-body mt-6 max-w-2xl text-muted-foreground">
+        Five end-to-end practical projects demonstrating Principal Component Analysis across
+        real-world datasets: from botanical 4D to 2D dimensionality reduction to cancer diagnostic
+        visualization, customer segmentation, image compression, and leak-free machine learning
+        classification pipelines.
       </p>
       <div className="mt-14">
         <ProjectList />

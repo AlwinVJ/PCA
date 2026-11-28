@@ -166,10 +166,21 @@ body {
 }
 
 /* Equations wrap instead of scrolling horizontally */
+.math-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
 .math-wrap .katex {
   white-space: normal;
   font-size: 1.15em;
 }
 .math-wrap .katex .base {
   margin-bottom: 0.4em;
+}
+.math-wrap .katex-display {
+  margin: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
 }

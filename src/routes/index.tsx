@@ -136,8 +136,11 @@ function Index() {
             Fewer dimensions, most of the information.
           </h2>
           <p className="prose-body mt-6 max-w-2xl text-muted-foreground">
-            PCA finds new orthogonal axes ordered by how much variance they capture, then projects
-            the data onto the first few. Introductory content will be expanded here.
+            Principal Component Analysis discovers an optimal orthogonal coordinate system where
+            features are completely decorrelated and ranked in descending order of explained
+            variance. By projecting high-dimensional observations onto the leading few components,
+            PCA preserves maximal information while discarding redundant collinearity and isotropic
+            noise.
           </p>
           <div className="mt-12 grid items-center gap-6 sm:grid-cols-[1fr_auto_1fr]">
             <DimBlock

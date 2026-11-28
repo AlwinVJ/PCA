@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer className="relative mt-24 bg-deep text-deep-foreground">
       <Wave className="absolute -top-px left-0 h-10 w-full rotate-180 text-background" />
-      <div className="mx-auto grid max-w-5xl gap-10 px-6 pt-20 pb-12 sm:grid-cols-[1.5fr_1fr_1fr] md:px-10">
+      <div className="w-full max-w-[1680px] grid gap-10 px-4 pt-20 pb-12 sm:px-6 md:px-8 lg:px-10 xl:px-12 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             <LogoMark className="h-8 w-8" />
@@ -79,7 +79,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="mx-auto max-w-5xl border-t border-deep-foreground/15 px-6 py-6 font-mono text-xs text-deep-foreground/50 md:px-10">
+      <div className="w-full max-w-[1680px] border-t border-deep-foreground/15 px-4 py-6 font-mono text-xs text-deep-foreground/50 sm:px-6 md:px-8 lg:px-10 xl:px-12">
         λ₁ ≥ λ₂ ≥ … ≥ λₙ · © {new Date().getFullYear()}
       </div>
     </footer>

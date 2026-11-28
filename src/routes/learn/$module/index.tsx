@@ -46,7 +46,7 @@ function ModulePage() {
   return (
     <div className="relative overflow-hidden">
       <FlowLines className="pointer-events-none absolute -top-10 right-0 w-[640px] max-w-full text-pale" />
-      <div className="relative mx-auto max-w-5xl px-6 pt-12 pb-16 sm:px-8 md:px-12 md:pt-20">
+      <div className="relative w-full max-w-[1680px] px-4 pt-10 pb-16 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:pt-16">
         <Breadcrumbs
           items={[
             {

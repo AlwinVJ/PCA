@@ -45,7 +45,7 @@ function ProjectPage() {
   const content = getProjectContent(project.slug);
 
   return (
-    <article className="mx-auto max-w-5xl px-6 pt-12 pb-16 sm:px-8 md:px-12 md:pt-20">
+    <article className="w-full max-w-[1680px] px-4 pt-10 pb-16 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:pt-16">
       <Breadcrumbs
         items={[
           {
@@ -188,7 +188,7 @@ function ProjectPage() {
           {/* Section 5: Results and Visualizations */}
           <section id="s5" className="scroll-mt-20">
             <SectionLabel n="VI">Results and visualizations</SectionLabel>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {content.results.metrics.map((m, i) => (
                 <div key={i} className="rounded-md border border-border bg-pale/25 p-4">
                   <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">

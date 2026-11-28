@@ -77,13 +77,13 @@ function Index() {
       {/* Opening */}
       <section className="relative overflow-hidden">
         <FlowLines className="pointer-events-none absolute right-0 bottom-0 w-[900px] max-w-full text-pale" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 pt-14 pb-20 md:px-10 md:pt-24 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="relative w-full max-w-[1680px] grid items-center gap-10 px-4 pt-12 pb-20 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:pt-20 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <Eyebrow>A study in dimensionality reduction</Eyebrow>
             <h1 className="mt-6 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.03em] text-balance sm:text-6xl xl:text-[4.4rem]">
               Understanding <span className="text-interactive">Principal</span> Component Analysis
             </h1>
-            <p className="prose-body mt-7 max-w-lg text-muted-foreground">
+            <p className="prose-body mt-7 max-w-xl text-muted-foreground">
               A structured path from vectors and covariance to eigen-decomposition, step-by-step
               algorithms and working Python — built for learners who want to understand, not
               memorise.
@@ -112,7 +112,7 @@ function Index() {
               </Link>
             </div>
           </div>
-          <figure className="relative mx-auto w-full max-w-[520px]">
+          <figure className="relative mx-auto w-full max-w-[560px]">
             <PcaIllustration className="w-full" />
             <figcaption className="mt-2 grid grid-cols-3 gap-3 border-t border-border pt-3 font-mono text-[0.7rem] text-muted-foreground">
               <span>
@@ -133,15 +133,15 @@ function Index() {
       </section>
 
       {/* Introduction */}
-      <section className="mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[14rem_minmax(0,1fr)] md:px-10">
+      <section className="w-full max-w-[1680px] grid gap-10 px-4 py-20 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:grid-cols-[14rem_minmax(0,1fr)]">
         <div>
           <Eyebrow>§ Introduction</Eyebrow>
         </div>
         <div className="min-w-0">
-          <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+          <h2 className="max-w-3xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
             Fewer dimensions, most of the information.
           </h2>
-          <p className="prose-body mt-6 max-w-2xl text-muted-foreground">
+          <p className="prose-body mt-6 max-w-3xl text-muted-foreground">
             Principal Component Analysis discovers an optimal orthogonal coordinate system where
             features are completely decorrelated and ranked in descending order of explained
             variance. By projecting high-dimensional observations onto the leading few components,
@@ -171,7 +171,7 @@ function Index() {
       {/* Roadmap */}
       <section className="relative bg-deep text-deep-foreground">
         <Wave className="absolute -top-px left-0 h-10 w-full text-background" />
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 pt-28 pb-24 md:grid-cols-[14rem_minmax(0,1fr)] md:px-10">
+        <div className="w-full max-w-[1680px] grid gap-10 px-4 pt-28 pb-24 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:grid-cols-[14rem_minmax(0,1fr)]">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-interactive">
               § Learning roadmap
@@ -200,13 +200,13 @@ function Index() {
       </section>
 
       {/* Concepts */}
-      <section className="mx-auto max-w-6xl px-6 py-24 md:px-10">
+      <section className="w-full max-w-[1680px] px-4 py-24 sm:px-6 md:px-8 lg:px-10 xl:px-12">
         <div className="grid gap-10 md:grid-cols-[14rem_minmax(0,1fr)]">
           <div>
             <Eyebrow>§ Core concepts</Eyebrow>
           </div>
           <div className="min-w-0">
-            <h2 className="max-w-xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+            <h2 className="max-w-3xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
               The four ideas PCA is built on.
             </h2>
             <dl className="mt-12 grid gap-x-12 sm:grid-cols-2">
@@ -234,7 +234,7 @@ function Index() {
       </section>
 
       {/* Projects */}
-      <section className="mx-auto max-w-6xl px-6 pb-8 md:px-10">
+      <section className="w-full max-w-[1680px] px-4 pb-12 sm:px-6 md:px-8 lg:px-10 xl:px-12">
         <div className="grid gap-10 md:grid-cols-[14rem_minmax(0,1fr)]">
           <div>
             <Eyebrow>§ Projects</Eyebrow>

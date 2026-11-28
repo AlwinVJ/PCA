@@ -163,11 +163,11 @@ body {
 @utility prose-body {
   font-size: 1.0625rem;
   line-height: 1.8;
-  max-width: 48rem;
+  max-width: 58rem;
 }
 
 @utility content-wide {
-  max-width: 64rem;
+  max-width: 100%;
   width: 100%;
 }
 

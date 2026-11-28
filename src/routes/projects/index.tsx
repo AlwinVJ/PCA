@@ -24,7 +24,7 @@ export const Route = createFileRoute("/projects/")({
 
 function ProjectsPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 pt-12 sm:px-8 md:px-12 md:pt-20">
+    <div className="w-full max-w-[1680px] px-4 pt-10 pb-16 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:pt-16">
       <Breadcrumbs
         items={[
           {
@@ -41,10 +41,10 @@ function ProjectsPage() {
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-highlight">
         Module 09 · Applied
       </p>
-      <h1 className="mt-5 max-w-2xl text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
+      <h1 className="mt-5 text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
         Practical Projects
       </h1>
-      <p className="prose-body mt-6 max-w-2xl text-muted-foreground">
+      <p className="prose-body mt-6 max-w-3xl text-muted-foreground">
         Five end-to-end practical projects demonstrating Principal Component Analysis across
         real-world datasets: from botanical 4D to 2D dimensionality reduction to cancer diagnostic
         visualization, customer segmentation, image compression, and leak-free machine learning

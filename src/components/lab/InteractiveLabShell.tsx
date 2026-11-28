@@ -20,7 +20,7 @@ export function InteractiveLabShell({ activeStage }: { activeStage: LabStage }) 
   const nextStage = labStages[activeStage.id];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6 md:px-10 lg:px-12 md:pt-14">
+    <div className="w-full max-w-[1680px] px-4 pt-8 pb-16 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:pt-12">
       {/* Breadcrumb Navigation */}
       <Breadcrumbs
         items={[
@@ -108,7 +108,7 @@ export function InteractiveLabShell({ activeStage }: { activeStage: LabStage }) 
       </nav>
 
       {/* Main 2-Column Responsive Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_0.88fr] gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.18fr_0.82fr] xl:grid-cols-[1.25fr_0.75fr] gap-8 items-start">
         {/* Left Column: Interactive Visual Canvas */}
         <div className="space-y-4">
           <PcaScatterCanvas

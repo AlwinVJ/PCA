@@ -96,7 +96,7 @@ export function LessonTemplate({
   const relatedLabStage = getRelatedLabStage(module.slug, topic.slug);
 
   return (
-    <article className="mx-auto max-w-5xl px-6 pt-12 pb-8 sm:px-8 md:px-12 md:pt-20">
+    <article className="w-full max-w-[1680px] px-4 pt-10 pb-16 sm:px-6 md:px-8 lg:px-10 xl:px-12 md:pt-16">
       <Breadcrumbs
         items={[
           {

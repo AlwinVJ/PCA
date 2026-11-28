@@ -128,18 +128,10 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           to="/projects"
           onClick={onNavigate}
-          className="mb-4 flex items-center gap-2 text-sm hover:text-sidebar-accent-foreground"
+          className="flex items-center gap-2 text-sm text-sidebar-foreground/90 transition-colors hover:text-sidebar-accent-foreground"
         >
           <FolderKanban className="h-4 w-4 text-interactive" /> Practical projects
         </Link>
-        <div className="flex items-baseline justify-between font-mono text-[0.68rem] uppercase tracking-[0.16em] text-pale/60">
-          <span>Course completion</span>
-          <span>—%</span>
-        </div>
-        <div className="mt-2 h-1 rounded-full bg-sidebar-accent">
-          <div className="h-1 w-0 rounded-full bg-interactive" />
-        </div>
-        <p className="mt-2 text-[0.72rem] text-pale/50">Progress tracking coming soon</p>
       </div>
     </div>
   );

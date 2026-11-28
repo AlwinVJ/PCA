@@ -1,8 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronRight, Home, FolderKanban } from "lucide-react";
+import { ChevronRight, Home, FolderKanban, Compass } from "lucide-react";
 import { useEffect, useState } from "react";
 import type * as React from "react";
-import { modules } from "@/lib/curriculum";
+import { modules, labStages } from "@/lib/curriculum";
 import { LogoMark } from "./Logo";
 import { cn } from "@/lib/utils";
 
@@ -14,10 +14,14 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const activeModule = modules.find((m) => path.startsWith(moduleHref(m.slug)));
   const activeModuleSlug = activeModule?.slug;
+  const isLabActive = path.startsWith("/lab");
   const [open, setOpen] = useState<string | undefined>(activeModuleSlug);
+  const [labOpen, setLabOpen] = useState(true);
+
   useEffect(() => {
     if (activeModuleSlug) setOpen(activeModuleSlug);
-  }, [activeModuleSlug]);
+    if (isLabActive) setLabOpen(true);
+  }, [activeModuleSlug, isLabActive]);
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -41,12 +45,61 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           to="/"
           onClick={onNavigate}
           className={cn(
-            "mb-5 flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent",
+            "mb-4 flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent",
             path === "/" && "bg-sidebar-accent text-sidebar-accent-foreground",
           )}
         >
           <Home className="h-4 w-4" /> Home
         </Link>
+
+        <p className="px-3 pb-2 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-pale/60">
+          Interactive Lab
+        </p>
+        <div className="mb-5">
+          <button
+            type="button"
+            aria-expanded={labOpen}
+            onClick={() => setLabOpen(!labOpen)}
+            className={cn(
+              "group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-sidebar-accent",
+              isLabActive && "text-sidebar-accent-foreground font-medium",
+            )}
+          >
+            <Compass className={cn("h-4 w-4", isLabActive ? "text-interactive" : "text-pale/70")} />
+            <span className="leading-snug">Interactive PCA Lab</span>
+            <ChevronRight
+              className={cn(
+                "h-4 w-4 shrink-0 opacity-60 transition-transform",
+                labOpen && "rotate-90",
+              )}
+            />
+          </button>
+          {labOpen && (
+            <ul className="mt-1 mb-2 ml-[1.35rem] border-l border-sidebar-border">
+              {labStages.map((st) => {
+                const href = `/lab/${st.slug}`;
+                const active = path === href;
+                return (
+                  <li key={st.slug}>
+                    <Link
+                      to="/lab/$stage"
+                      params={{ stage: st.slug }}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "-ml-px block border-l-2 border-transparent py-1.5 pr-2 pl-4 text-[0.8rem] leading-snug text-sidebar-foreground/80 transition-colors hover:text-sidebar-accent-foreground",
+                        active && "border-interactive font-medium text-interactive",
+                      )}
+                    >
+                      <span className="font-mono text-[10px] text-pale/50 mr-1.5">0{st.id}</span>
+                      {st.title}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
 
         <p className="px-3 pb-2 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-pale/60">
           Modules

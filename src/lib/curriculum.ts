@@ -266,3 +266,129 @@ export function neighbours(moduleSlug: string, topicSlug: string) {
     next: i >= 0 ? readingOrder[i + 1] : undefined,
   };
 }
+
+export type LabStage = {
+  id: number;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  tag: string;
+  description: string;
+  relatedLesson: {
+    module: string;
+    topic: string;
+    label: string;
+  };
+};
+
+export const labStages: LabStage[] = [
+  {
+    id: 1,
+    slug: "dataset-exploration",
+    title: "Dataset Exploration",
+    shortTitle: "Dataset",
+    tag: "Stage 01",
+    description: "Inspect observations, feature spreads, and target correlation distributions.",
+    relatedLesson: {
+      module: "introduction",
+      topic: "dimensionality-reduction",
+      label: "Dimensionality Reduction",
+    },
+  },
+  {
+    id: 2,
+    slug: "mean-centering",
+    title: "Mean Centering",
+    shortTitle: "Mean Centering",
+    tag: "Stage 02",
+    description: "Shift the dataset so its center of mass lies at the origin: X_c = X - μ.",
+    relatedLesson: {
+      module: "algorithm",
+      topic: "mean-centering",
+      label: "Mean Centering",
+    },
+  },
+  {
+    id: 3,
+    slug: "covariance",
+    title: "Covariance Matrix",
+    shortTitle: "Covariance",
+    tag: "Stage 03",
+    description: "Measure feature variances and pairwise covariances in a dynamic 2×2 matrix.",
+    relatedLesson: {
+      module: "mathematical-foundations",
+      topic: "covariance-matrix",
+      label: "Covariance Matrix",
+    },
+  },
+  {
+    id: 4,
+    slug: "eigenvectors-and-eigenvalues",
+    title: "Eigenvectors & Eigenvalues",
+    shortTitle: "Eigendecomposition",
+    tag: "Stage 04",
+    description: "Discover principal directions of scaling and their variance magnitudes.",
+    relatedLesson: {
+      module: "mathematical-foundations",
+      topic: "eigenvalues",
+      label: "Eigenvalues & Eigenvectors",
+    },
+  },
+  {
+    id: 5,
+    slug: "principal-components",
+    title: "Principal Components",
+    shortTitle: "Principal Components",
+    tag: "Stage 05",
+    description: "Observe orthogonal axes PC1 and PC2 capturing maximum successive variances.",
+    relatedLesson: {
+      module: "intuition",
+      topic: "principal-components",
+      label: "Principal Components",
+    },
+  },
+  {
+    id: 6,
+    slug: "data-projection",
+    title: "Data Projection",
+    shortTitle: "Projection",
+    tag: "Stage 06",
+    description: "Project 2D observations onto the 1D PC1 subspace: Z = X_c W.",
+    relatedLesson: {
+      module: "algorithm",
+      topic: "transforming-the-original-dataset",
+      label: "Transforming the Original Dataset",
+    },
+  },
+  {
+    id: 7,
+    slug: "explained-variance",
+    title: "Explained Variance",
+    shortTitle: "Explained Variance",
+    tag: "Stage 07",
+    description: "Evaluate eigenvalues and explained variance ratios on an interactive Scree plot.",
+    relatedLesson: {
+      module: "intuition",
+      topic: "explained-variance-ratio",
+      label: "Explained Variance Ratio",
+    },
+  },
+  {
+    id: 8,
+    slug: "reconstruction",
+    title: "Reconstruction & Information Loss",
+    shortTitle: "Reconstruction",
+    tag: "Stage 08",
+    description:
+      "Reconstruct original observations from reduced coordinates and quantify Frobenius loss.",
+    relatedLesson: {
+      module: "intuition",
+      topic: "information-loss-during-dimensionality-reduction",
+      label: "Information Loss During Dimensionality Reduction",
+    },
+  },
+];
+
+export function findLabStage(slug: string) {
+  return labStages.find((s) => s.slug === slug);
+}

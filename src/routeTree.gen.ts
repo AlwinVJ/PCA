@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LabIndexRouteImport } from './routes/lab/index'
+import { Route as LabStageRouteImport } from './routes/lab/$stage'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects/$slug'
 import { Route as LearnModuleIndexRouteImport } from './routes/learn/$module/index'
@@ -18,6 +20,16 @@ import { Route as LearnModuleTopicRouteImport } from './routes/learn/$module/$to
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabIndexRoute = LabIndexRouteImport.update({
+  id: '/lab/',
+  path: '/lab/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabStageRoute = LabStageRouteImport.update({
+  id: '/lab/$stage',
+  path: '/lab/$stage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
@@ -43,14 +55,18 @@ const LearnModuleTopicRoute = LearnModuleTopicRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/lab/$stage': typeof LabStageRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/lab/': typeof LabIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/learn/$module/$topic': typeof LearnModuleTopicRoute
   '/learn/$module/': typeof LearnModuleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/lab/$stage': typeof LabStageRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/lab': typeof LabIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/learn/$module/$topic': typeof LearnModuleTopicRoute
   '/learn/$module': typeof LearnModuleIndexRoute
@@ -58,7 +74,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/lab/$stage': typeof LabStageRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/lab/': typeof LabIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/learn/$module/$topic': typeof LearnModuleTopicRoute
   '/learn/$module/': typeof LearnModuleIndexRoute
@@ -67,21 +85,27 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/lab/$stage'
     | '/projects/$slug'
+    | '/lab/'
     | '/projects/'
     | '/learn/$module/$topic'
     | '/learn/$module/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/lab/$stage'
     | '/projects/$slug'
+    | '/lab'
     | '/projects'
     | '/learn/$module/$topic'
     | '/learn/$module'
   id:
     | '__root__'
     | '/'
+    | '/lab/$stage'
     | '/projects/$slug'
+    | '/lab/'
     | '/projects/'
     | '/learn/$module/$topic'
     | '/learn/$module/'
@@ -89,7 +113,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LabStageRoute: typeof LabStageRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
+  LabIndexRoute: typeof LabIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   LearnModuleTopicRoute: typeof LearnModuleTopicRoute
   LearnModuleIndexRoute: typeof LearnModuleIndexRoute
@@ -102,6 +128,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab/': {
+      id: '/lab/'
+      path: '/lab'
+      fullPath: '/lab/'
+      preLoaderRoute: typeof LabIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab/$stage': {
+      id: '/lab/$stage'
+      path: '/lab/$stage'
+      fullPath: '/lab/$stage'
+      preLoaderRoute: typeof LabStageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/': {
@@ -137,7 +177,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LabStageRoute: LabStageRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
+  LabIndexRoute: LabIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   LearnModuleTopicRoute: LearnModuleTopicRoute,
   LearnModuleIndexRoute: LearnModuleIndexRoute,

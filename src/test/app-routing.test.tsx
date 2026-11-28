@@ -14,4 +14,25 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches all interactive lab stage routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const stages = [
+      "dataset-exploration",
+      "mean-centering",
+      "covariance",
+      "eigenvectors-and-eigenvalues",
+      "principal-components",
+      "data-projection",
+      "explained-variance",
+      "reconstruction",
+    ];
+
+    for (const stage of stages) {
+      const matches = router.matchRoutes(`/lab/${stage}`);
+      expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+      expect(matches.some((m) => m.routeId === "/lab/$stage")).toBe(true);
+    }
+  });
 });

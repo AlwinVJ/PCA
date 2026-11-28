@@ -115,11 +115,20 @@ The curriculum is structured across 10 progressive modules comprising **94 in-de
 │   ├── Customer Segmentation: PCA-Enhanced K-Means Clustering
 │   ├── Image Compression and Reconstruction via Eigenfaces (SVD/PCA)
 │   └── Machine Learning Pipeline: PCA Preprocessing for High-Dimensional Sonar Classification
-└── 10. Further Reading and References (4 topics)
-    ├── Official Documentation (Scikit-Learn, NumPy, SciPy)
-    ├── Seminal Research Papers (Pearson 1901, Hotelling 1933, Jolliffe, Eckart-Young)
-    ├── Recommended Articles and Tutorials
-    └── Authoritative Textbooks (Bishop, Hastie-Tibshirani-Friedman, Strang, Deisenroth)
+├── 10. Further Reading and References (4 topics)
+│   ├── Official Documentation (Scikit-Learn, NumPy, SciPy)
+│   ├── Seminal Research Papers (Pearson 1901, Hotelling 1933, Jolliffe, Eckart-Young)
+│   ├── Recommended Articles and Tutorials
+│   └── Authoritative Textbooks (Bishop, Hastie-Tibshirani-Friedman, Strang, Deisenroth)
+└── Interactive PCA Lab (8 hands-on stages)
+    ├── 01. Dataset Exploration (2D observations, feature correlation & spread)
+    ├── 02. Mean Centering (Origin translation X_c = X - μ)
+    ├── 03. Covariance Matrix (Dynamic 2×2 sample covariance with Bessel correction)
+    ├── 04. Eigenvectors & Eigenvalues (Characteristic equation & orthogonal axes)
+    ├── 05. Principal Components (PC1 maximum variance & PC2 orthogonal remainder)
+    ├── 06. Data Projection (Subspace mapping Z = X_c W & point inspection)
+    ├── 07. Explained Variance (Scree plot & component selection k=1 vs k=2)
+    └── 08. Reconstruction & Information Loss (Approximation X̃ and Frobenius MSE)
 ```
 
 ---

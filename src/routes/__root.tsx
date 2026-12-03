@@ -13,6 +13,11 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AppShell } from "../components/site/AppShell";
 
+const baseUrl = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const faviconHref = (file: string) => `${baseUrl}${file}?v=2`;
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -97,7 +102,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: faviconHref("favicon.ico"), sizes: "48x48" },
+      { rel: "icon", href: faviconHref("favicon.svg"), type: "image/svg+xml" },
+      { rel: "icon", href: faviconHref("favicon-32x32.png"), type: "image/png", sizes: "32x32" },
+      { rel: "icon", href: faviconHref("favicon-16x16.png"), type: "image/png", sizes: "16x16" },
+      { rel: "apple-touch-icon", href: faviconHref("apple-touch-icon.png"), sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

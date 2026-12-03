@@ -201,7 +201,13 @@ export function LessonTemplate({
               </div>
 
               {section.equations?.map((eq, eqIdx) => (
-                <Equation key={eqIdx} label={eq.label} tex={eq.tex} caption={eq.caption} />
+                <Equation
+                  key={eqIdx}
+                  label={eq.label}
+                  tex={eq.tex}
+                  caption={eq.caption}
+                  where={eq.where}
+                />
               ))}
 
               {section.code && (

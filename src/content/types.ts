@@ -1,7 +1,13 @@
+export interface EquationWhereItem {
+  symbol: string;
+  description: string;
+}
+
 export interface LessonEquation {
   label?: string;
   tex: string;
   caption?: string;
+  where?: EquationWhereItem[];
 }
 
 export interface LessonCode {

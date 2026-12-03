@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { render } from "@testing-library/react";
 import { modules, projects } from "@/lib/curriculum";
 import { getLessonContent, getModuleOverview, getProjectContent } from "@/content";
+import { Equation } from "@/components/site/MathBlock";
 
 describe("Curriculum and Content Completeness", () => {
   it("has comprehensive content for all lesson modules and topics", () => {
@@ -86,5 +88,26 @@ describe("Curriculum and Content Completeness", () => {
     expect(sklearnCode).toBeDefined();
     expect(sklearnCode).toContain("Pipeline");
     expect(sklearnCode).toContain("StandardScaler");
+
+    // 6. Structured KaTeX explanation block in Module 01 (what-is-pca)
+    const introLesson = getLessonContent("introduction", "what-is-pca");
+    const eq = introLesson?.sections[0]?.equations?.[0];
+    expect(eq).toBeDefined();
+    expect(eq?.where).toHaveLength(2);
+    const { container } = render(
+      <Equation label={eq?.label} tex={eq?.tex ?? ""} caption={eq?.caption} where={eq?.where} />,
+    );
+    expect(container.querySelectorAll(".katex-error")).toHaveLength(0);
+    expect(container.querySelectorAll(".katex").length).toBeGreaterThanOrEqual(4);
+    const clone = container.cloneNode(true) as HTMLElement;
+    for (const mathml of clone.querySelectorAll(".katex-mathml")) {
+      mathml.remove();
+    }
+    const visibleText = clone.textContent ?? "";
+    expect(visibleText).toContain("Where:");
+    expect(visibleText).toContain("Represents the empirical mean vector");
+    expect(visibleText).not.toContain("\\boldsymbol");
+    expect(visibleText).not.toContain("\\mathbb");
+    expect(visibleText).not.toContain("\\in");
   });
 });

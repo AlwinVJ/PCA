@@ -22,8 +22,18 @@ export const module01Lessons: Record<string, LessonContent> = {
           {
             label: "Linear Coordinate Transformation",
             tex: String.raw`\mathbf{z}_i = W^\top (\mathbf{x}_i - \boldsymbol{\mu})`,
-            caption:
-              "Here \\boldsymbol{\\mu} \\in \\mathbb{R}^p is the empirical mean vector, and W is an orthogonal matrix whose columns are the eigenvectors of the sample covariance matrix.",
+            where: [
+              {
+                symbol: String.raw`\boldsymbol{\mu} \in \mathbb{R}^p`,
+                description:
+                  "Represents the empirical mean vector, containing the mean values of all $p$ features.",
+              },
+              {
+                symbol: String.raw`W`,
+                description:
+                  "An orthogonal matrix whose columns are the eigenvectors of the sample covariance matrix.",
+              },
+            ],
           },
         ],
       },

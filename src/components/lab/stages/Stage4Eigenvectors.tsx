@@ -1,5 +1,5 @@
 import type { LabState } from "../store";
-import { Equation } from "@/components/site/MathBlock";
+import { Equation, InlineMath } from "@/components/site/MathBlock";
 
 interface StageProps {
   state: LabState;
@@ -22,10 +22,10 @@ export function Stage4Eigenvectors({ state, actions }: StageProps) {
           Stage 04: Eigenvectors and Eigenvalues
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
-          When the covariance matrix acts on space, it stretches vectors along two privileged
-          orthogonal axes without rotating them. These special axes are the{" "}
-          <strong className="text-interactive font-semibold">eigenvectors</strong>, and the
-          stretching factors are the{" "}
+          Decomposing the symmetric covariance matrix <InlineMath tex="\boldsymbol{\Sigma}" /> finds
+          two special orthogonal directions—the{" "}
+          <strong className="text-interactive font-semibold">eigenvectors</strong>—along which{" "}
+          <InlineMath tex="\boldsymbol{\Sigma}" /> acts purely by scaling by the corresponding{" "}
           <strong className="text-highlight font-semibold">eigenvalues</strong>.
         </p>
       </div>
@@ -33,7 +33,26 @@ export function Stage4Eigenvectors({ state, actions }: StageProps) {
       <Equation
         label="Characteristic Matrix Equation"
         tex={String.raw`\boldsymbol{\Sigma} \mathbf{v}_k = \lambda_k \mathbf{v}_k, \quad \det(\boldsymbol{\Sigma} - \lambda I) = 0`}
-        caption="Eigenvectors represent principal axes of variation; eigenvalues measure the variance along those directions."
+        where={[
+          {
+            symbol: String.raw`\boldsymbol{\Sigma}`,
+            description: "Symmetric $2 \\times 2$ sample covariance matrix from Stage 03.",
+          },
+          {
+            symbol: String.raw`\mathbf{v}_k`,
+            description:
+              "Unit eigenvector ($\\|\\mathbf{v}_k\\|_2 = 1$); unique up to sign $\\pm\\mathbf{v}_k$ whenever eigenvalues are distinct.",
+          },
+          {
+            symbol: String.raw`\lambda_k`,
+            description:
+              "Non-negative eigenvalue equal to the sample variance along $\\mathbf{v}_k$.",
+          },
+          {
+            symbol: String.raw`I`,
+            description: "$2 \\times 2$ identity matrix.",
+          },
+        ]}
       />
 
       {/* Vector Length Scaling Mode */}
@@ -123,12 +142,17 @@ export function Stage4Eigenvectors({ state, actions }: StageProps) {
       <div className="rounded-lg border border-border bg-pale/30 p-3.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
           <span className="text-muted-foreground">
-            Orthogonality Check: <strong>v₁ · v₂ = (v₁ₓ)(v₂ₓ) + (v₁ᵧ)(v₂ᵧ)</strong>
+            Orthogonality Check: <InlineMath tex="\mathbf{v}_1^\top \mathbf{v}_2" />
           </span>
           <span className="font-bold text-foreground">
             = {pca.orthogonalityDot.toFixed(6)} ≈ 0 (Perpendicular: 90.0°)
           </span>
         </div>
+        <p className="mt-2 text-foreground/80">
+          Sorting eigenpairs so <InlineMath tex="\lambda_1 \ge \lambda_2" /> turns these orthogonal
+          eigenvectors into the ordered coordinate axes of{" "}
+          <strong>Stage 05 (Principal Components)</strong>.
+        </p>
       </div>
     </div>
   );

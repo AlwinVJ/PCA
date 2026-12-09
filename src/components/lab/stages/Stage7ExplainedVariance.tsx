@@ -1,5 +1,5 @@
 import type { LabState } from "../store";
-import { Equation } from "@/components/site/MathBlock";
+import { Equation, InlineMath } from "@/components/site/MathBlock";
 
 interface StageProps {
   state: LabState;
@@ -22,17 +22,31 @@ export function Stage7ExplainedVariance({ state, actions }: StageProps) {
           Stage 07: Choosing the Number of Components (Explained Variance)
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
-          How many principal components should we retain? By analyzing the{" "}
-          <strong className="text-interactive font-semibold">Explained Variance Ratio (EVR)</strong>
-          , practitioners evaluate the trade-off between dimensionality compression and information
-          retention.
+          By normalizing each eigenvalue by total dataset variance, the{" "}
+          <strong className="text-interactive font-semibold">Explained Variance Ratio (EVR)</strong>{" "}
+          quantifies the compression–fidelity trade-off needed to select how many components{" "}
+          <InlineMath tex="k" /> to retain.
         </p>
       </div>
 
       <Equation
         label="Explained Variance Ratio Formula"
-        tex={String.raw`\text{EVR}_k = \frac{\lambda_k}{\sum_{j=1}^p \lambda_j}, \quad \text{Cumulative EVR}(k) = \sum_{j=1}^k \text{EVR}_j`}
-        caption="The proportion of total sample variance accounted for by the first k principal components."
+        tex={String.raw`\operatorname{EVR}_i = \frac{\lambda_i}{\sum_{j=1}^p \lambda_j}, \quad \operatorname{Cumulative\ EVR}(k) = \sum_{i=1}^k \operatorname{EVR}_i`}
+        where={[
+          {
+            symbol: String.raw`\operatorname{EVR}_i`,
+            description: "Fraction of total variance explained by the $i$-th principal component.",
+          },
+          {
+            symbol: String.raw`\lambda_i`,
+            description:
+              "Eigenvalue corresponding to principal component $i$ ($p = 2$ total here).",
+          },
+          {
+            symbol: String.raw`k`,
+            description: "Number of retained leading principal components ($1$ or $2$).",
+          },
+        ]}
       />
 
       {/* Component Selector */}
@@ -108,6 +122,22 @@ export function Stage7ExplainedVariance({ state, actions }: StageProps) {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="rounded-lg border-l-4 border-interactive bg-pale/25 p-4 text-xs leading-relaxed text-foreground/85">
+        <p className="font-mono font-semibold uppercase tracking-wider text-interactive">
+          Connection to Next Stage
+        </p>
+        <p className="mt-1.5">
+          Retaining <InlineMath tex="k = 1" /> preserves{" "}
+          <span className="font-mono font-semibold text-interactive">
+            {(evr1 * 100).toFixed(1)}%
+          </span>{" "}
+          of variance and discards{" "}
+          <span className="font-mono font-semibold text-highlight">{(evr2 * 100).toFixed(1)}%</span>
+          . In <strong>Stage 08 (Reconstruction)</strong>, we reconstruct the points back into 2D
+          and verify that the discarded variance equals the exact reconstruction error.
+        </p>
       </div>
     </div>
   );

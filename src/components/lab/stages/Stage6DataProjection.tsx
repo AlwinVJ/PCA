@@ -1,5 +1,5 @@
 import type { LabState } from "../store";
-import { Equation } from "@/components/site/MathBlock";
+import { Equation, InlineMath } from "@/components/site/MathBlock";
 
 interface StageProps {
   state: LabState;
@@ -13,6 +13,9 @@ interface StageProps {
 
 export function Stage6DataProjection({ state, actions }: StageProps) {
   const { pca, projectionTarget, selectedPointId } = state;
+  const n = pca.projectedPoints.length;
+  const score1Var =
+    pca.projectedPoints.reduce((acc, p) => acc + p.score1 * p.score1, 0) / Math.max(1, n - 1);
 
   return (
     <div className="space-y-6">
@@ -21,17 +24,30 @@ export function Stage6DataProjection({ state, actions }: StageProps) {
           Stage 06: Data Projection (Dimensionality Reduction)
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
-          Dimensionality reduction occurs when high-dimensional data points are orthogonally
-          projected onto a lower-dimensional hyperplane spanned by the top principal components.
-          Notice the dashed perpendicular projection lines dropping from each 2D point onto the 1D
-          PC1 axis.
+          Dimensionality reduction maps centered 2D observations orthogonally onto the subspace
+          spanned by the selected principal direction(s), collapsing two original coordinates into a
+          single score <InlineMath tex="z_1" /> when <InlineMath tex="k = 1" />.
         </p>
       </div>
 
       <Equation
         label="Subspace Projection Equation"
-        tex={String.raw`\mathbf{z}_i = W_k^\top (\mathbf{x}_i - \boldsymbol{\mu}), \quad \text{where } W_k = [\mathbf{v}_1, \dots, \mathbf{v}_k]`}
-        caption="When k = 1, each 2D observation (x1, x2) collapses into a single scalar coordinate z1 along PC1."
+        tex={String.raw`\mathbf{z}_i = W_k^\top (\mathbf{x}_i - \boldsymbol{\mu}), \quad W_k = [\mathbf{v}_1, \dots, \mathbf{v}_k]`}
+        where={[
+          {
+            symbol: String.raw`\mathbf{z}_i`,
+            description: "Projected score vector in $\\mathbb{R}^k$ for observation $i$.",
+          },
+          {
+            symbol: String.raw`W_k`,
+            description:
+              "Projection matrix ($2 \\times k$) stacking the first $k$ unit eigenvectors $\\mathbf{v}_j$.",
+          },
+          {
+            symbol: String.raw`\mathbf{x}_i - \boldsymbol{\mu}`,
+            description: "Mean-centered $i$-th observation vector from Stage 02.",
+          },
+        ]}
       />
 
       {/* Projection Controls */}
@@ -61,6 +77,17 @@ export function Stage6DataProjection({ state, actions }: StageProps) {
             }`}
           >
             Project onto PC2 (Orthogonal Residue)
+          </button>
+          <button
+            type="button"
+            onClick={() => actions.updateToggles({ projectionTarget: "both" })}
+            className={`rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+              projectionTarget === "both"
+                ? "border-deep bg-deep/10 text-foreground"
+                : "border-border text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            Project onto Both Axes
           </button>
           <button
             type="button"
@@ -123,6 +150,19 @@ export function Stage6DataProjection({ state, actions }: StageProps) {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="rounded-lg border-l-4 border-interactive bg-pale/25 p-4 text-xs leading-relaxed text-foreground/85">
+        <p className="font-mono font-semibold uppercase tracking-wider text-interactive">
+          Score Variance Verification &amp; Next Stage
+        </p>
+        <p className="mt-1.5">
+          The empirical sample variance of all {n} projected PC1 scores is{" "}
+          <span className="font-mono font-semibold text-deep">{score1Var.toFixed(4)}</span>,
+          matching <InlineMath tex="\lambda_1" /> ({pca.eigenvalues[0].toFixed(4)}) identically. In{" "}
+          <strong>Stage 07 (Explained Variance)</strong>, we quantify how much total variance{" "}
+          <InlineMath tex="k = 1" /> vs <InlineMath tex="k = 2" /> retains.
+        </p>
       </div>
     </div>
   );

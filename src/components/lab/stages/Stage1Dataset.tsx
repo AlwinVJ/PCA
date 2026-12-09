@@ -1,6 +1,7 @@
 import { RefreshCw, RotateCcw } from "lucide-react";
 import type { LabState } from "../store";
 import type { DatasetPreset } from "@/lib/pca-math";
+import { Equation } from "@/components/site/MathBlock";
 
 interface StageProps {
   state: LabState;
@@ -18,7 +19,8 @@ interface StageProps {
 
 export function Stage1Dataset({ state, actions }: StageProps) {
   const { params, preset, pca } = state;
-  const correlation = pca.covariance.covXY / Math.sqrt(pca.covariance.varX * pca.covariance.varY);
+  const correlation =
+    pca.covariance.covXY / Math.sqrt(Math.max(1e-12, pca.covariance.varX * pca.covariance.varY));
 
   return (
     <div className="space-y-6">
@@ -27,13 +29,33 @@ export function Stage1Dataset({ state, actions }: StageProps) {
           Stage 01: Understanding the Original Dataset
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
-          In data science, each observation is a point residing in a high-dimensional feature space.
-          Here, we represent each observation using two continuous numerical measurements,{" "}
+          Each observation forms a point in feature space measured across two continuous variables,{" "}
           <strong className="text-foreground">Feature X₁</strong> and{" "}
-          <strong className="text-foreground">Feature X₂</strong>. When two features exhibit strong
-          correlation, they share redundant information—a key property PCA exploits.
+          <strong className="text-foreground">Feature X₂</strong>. Inspecting the raw scatter cloud
+          and Pearson correlation reveals whether features carry redundant linear variation before
+          applying PCA.
         </p>
       </div>
+
+      <Equation
+        label="Data Matrix & Sample Correlation"
+        tex={String.raw`X \in \mathbb{R}^{n \times 2}, \quad r = \frac{s_{12}}{\sqrt{s_{11}\,s_{22}}}`}
+        where={[
+          {
+            symbol: String.raw`X`,
+            description: "Raw observation matrix with $n$ sample rows and $2$ feature columns.",
+          },
+          {
+            symbol: String.raw`r`,
+            description:
+              "Sample Pearson correlation coefficient measuring linear association in $[-1, 1]$.",
+          },
+          {
+            symbol: String.raw`s_{11}, s_{22}, s_{12}`,
+            description: "Sample variances of $X_1$, $X_2$ and their sample covariance $s_{12}$.",
+          },
+        ]}
+      />
 
       {/* Dataset Presets Picker */}
       <div className="rounded-lg border border-border bg-card p-4">
@@ -185,6 +207,20 @@ export function Stage1Dataset({ state, actions }: StageProps) {
             </span>
           </div>
         </div>
+      </div>
+
+      <div className="rounded-lg border-l-4 border-interactive bg-pale/25 p-4 text-xs leading-relaxed text-foreground/85">
+        <p className="font-mono font-semibold uppercase tracking-wider text-interactive">
+          Why This Matters &amp; Next Stage
+        </p>
+        <p className="mt-1.5">
+          Notice the dataset is currently centered around{" "}
+          <span className="font-mono font-semibold text-deep">
+            μ = ({pca.mean.x.toFixed(2)}, {pca.mean.y.toFixed(2)})
+          </span>{" "}
+          rather than the origin (0, 0). In <strong>Stage 02 (Mean Centering)</strong>, we subtract{" "}
+          μ from every point so PCA measures internal spread around the cloud center.
+        </p>
       </div>
     </div>
   );

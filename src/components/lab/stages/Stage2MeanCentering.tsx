@@ -1,5 +1,5 @@
 import type { LabState } from "../store";
-import { Equation } from "@/components/site/MathBlock";
+import { Equation, InlineMath } from "@/components/site/MathBlock";
 
 interface StageProps {
   state: LabState;
@@ -12,22 +12,43 @@ interface StageProps {
 
 export function Stage2MeanCentering({ state, actions }: StageProps) {
   const { showCentered, pca } = state;
+  const centeredMeanX =
+    pca.centeredPoints.reduce((acc, p) => acc + p.x, 0) / pca.centeredPoints.length;
+  const centeredMeanY =
+    pca.centeredPoints.reduce((acc, p) => acc + p.y, 0) / pca.centeredPoints.length;
 
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-xl font-semibold text-foreground">Stage 02: Mean Centering the Data</h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
-          Standard PCA identifies axes of maximum variance through the origin. If a dataset is not
-          centered, the first principal direction would mistakenly point toward the center of the
-          data cloud rather than along the direction of internal variance.
+          Standard PCA identifies axes of maximum variance passing through the origin. If the data
+          is uncentered, the first direction would point from (0, 0) toward the cluster mean rather
+          than capturing internal variation around the data centroid.
         </p>
       </div>
 
       <Equation
         label="Mean Centering Transformation"
-        tex={String.raw`\mathbf{x}_{c, i} = \mathbf{x}_i - \boldsymbol{\mu}, \quad \text{where } \boldsymbol{\mu} = \frac{1}{n}\sum_{i=1}^n \mathbf{x}_i`}
-        caption="Every observation is shifted by the empirical sample mean, placing the dataset centroid at (0, 0)."
+        tex={String.raw`\mathbf{x}_{c, i} = \mathbf{x}_i - \boldsymbol{\mu}, \quad \boldsymbol{\mu} = \frac{1}{n}\sum_{i=1}^n \mathbf{x}_i`}
+        where={[
+          {
+            symbol: String.raw`\mathbf{x}_i`,
+            description: "Original $i$-th observation vector in $\\mathbb{R}^2$.",
+          },
+          {
+            symbol: String.raw`\boldsymbol{\mu}`,
+            description: "Empirical sample mean vector (centroid) computed across all $n$ points.",
+          },
+          {
+            symbol: String.raw`\mathbf{x}_{c, i}`,
+            description: "Mean-centered observation vector whose sample mean equals $\\mathbf{0}$.",
+          },
+          {
+            symbol: String.raw`n`,
+            description: "Total number of observations in the dataset.",
+          },
+        ]}
       />
 
       {/* Interactive Toggle */}
@@ -69,22 +90,37 @@ export function Stage2MeanCentering({ state, actions }: StageProps) {
       {/* Numerical Coordinate Comparison */}
       <div className="rounded-lg border border-border bg-pale/25 p-4 text-xs font-mono">
         <p className="font-semibold uppercase tracking-wider text-interactive">
-          Numerical Centering Comparison
+          Numerical Centering Verification
         </p>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div className="rounded-md border border-border/60 bg-card p-3">
             <span className="text-muted-foreground block text-[10px]">
-              Original Sample Mean (μ)
+              Original Sample Mean (<InlineMath tex="\boldsymbol{\mu}" />)
             </span>
             <span className="text-sm font-bold text-highlight">
-              X̄₁ = {pca.mean.x.toFixed(3)}, X̄₂ = {pca.mean.y.toFixed(3)}
+              ({pca.mean.x.toFixed(3)}, {pca.mean.y.toFixed(3)})
             </span>
           </div>
           <div className="rounded-md border border-border/60 bg-card p-3">
-            <span className="text-muted-foreground block text-[10px]">Centered Mean (μ_c)</span>
-            <span className="text-sm font-bold text-interactive">X̄_c1 = 0.000, X̄_c2 = 0.000</span>
+            <span className="text-muted-foreground block text-[10px]">
+              Centered Mean (<InlineMath tex="\boldsymbol{\mu}_c" />)
+            </span>
+            <span className="text-sm font-bold text-interactive">
+              ({Math.abs(centeredMeanX).toFixed(3)}, {Math.abs(centeredMeanY).toFixed(3)})
+            </span>
           </div>
         </div>
+      </div>
+
+      <div className="rounded-lg border-l-4 border-interactive bg-pale/25 p-4 text-xs leading-relaxed text-foreground/85">
+        <p className="font-mono font-semibold uppercase tracking-wider text-interactive">
+          Connection to Next Stage
+        </p>
+        <p className="mt-1.5">
+          Because the centered matrix <InlineMath tex="X_c" /> has exact zero column means,{" "}
+          <strong>Stage 03 (Covariance Matrix)</strong> can now compute all variances and pairwise
+          covariances directly via <InlineMath tex="\frac{1}{n-1} X_c^\top X_c" />.
+        </p>
       </div>
     </div>
   );

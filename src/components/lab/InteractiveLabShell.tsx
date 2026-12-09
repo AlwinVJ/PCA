@@ -132,7 +132,7 @@ export function InteractiveLabShell({ activeStage }: { activeStage: LabStage }) 
             points · Correlation r ={" "}
             {(
               state.pca.covariance.covXY /
-              Math.sqrt(state.pca.covariance.varX * state.pca.covariance.varY)
+              Math.sqrt(Math.max(1e-12, state.pca.covariance.varX * state.pca.covariance.varY))
             ).toFixed(2)}{" "}
             · Total Variance = {state.pca.totalVariance.toFixed(2)}
           </div>

@@ -1,5 +1,5 @@
 import type { LabState } from "../store";
-import { Equation } from "@/components/site/MathBlock";
+import { Equation, InlineMath } from "@/components/site/MathBlock";
 
 interface StageProps {
   state: LabState;
@@ -18,15 +18,36 @@ export function Stage3Covariance({ state }: StageProps) {
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
           The sample covariance matrix captures the individual spread (variances along the diagonal)
-          and the joint linear association (covariances off the diagonal) between features using the
-          unbiased Bessel denominator (n − 1).
+          and joint linear association (covariances off the diagonal) using Bessel&apos;s unbiased
+          degrees-of-freedom denominator <InlineMath tex="n - 1" />.
         </p>
       </div>
 
       <Equation
         label="Sample Covariance Matrix Formulation"
         tex={String.raw`\boldsymbol{\Sigma} = \frac{1}{n-1} X_c^\top X_c = \begin{bmatrix} s_{11} & s_{12} \\ s_{21} & s_{22} \end{bmatrix}`}
-        caption="Because covariance is symmetric (s12 = s21), the matrix is real and symmetric."
+        where={[
+          {
+            symbol: String.raw`\boldsymbol{\Sigma}`,
+            description: "Real symmetric $2 \\times 2$ sample covariance matrix.",
+          },
+          {
+            symbol: String.raw`X_c`,
+            description: "Mean-centered data matrix from Stage 02 of shape $n \\times 2$.",
+          },
+          {
+            symbol: String.raw`s_{11}, s_{22}`,
+            description: "Sample variances of features $X_1$ and $X_2$ along the main diagonal.",
+          },
+          {
+            symbol: String.raw`s_{12} = s_{21}`,
+            description: "Sample covariance between $X_1$ and $X_2$ (off-diagonal symmetry).",
+          },
+          {
+            symbol: String.raw`n - 1`,
+            description: "Sample degrees of freedom (Bessel's correction).",
+          },
+        ]}
       />
 
       {/* Dynamic 2x2 Matrix Display */}
@@ -85,14 +106,19 @@ export function Stage3Covariance({ state }: StageProps) {
       {/* Observations Box */}
       <div className="rounded-lg border-l-4 border-interactive bg-pale/25 p-4 text-xs leading-relaxed text-foreground/85">
         <p className="font-semibold text-interactive font-mono uppercase tracking-wider">
-          Geometric Interpretation
+          Geometric Interpretation &amp; Next Stage
         </p>
         <p className="mt-1.5">
           {covXY > 0.1
-            ? "Because s₁₂ > 0, when X₁ increases, X₂ tends to increase as well. The data cloud elongates diagonally upward into Quadrants I and III."
+            ? "Because s₁₂ > 0, when X₁ increases, X₂ tends to increase as well—elongating the cloud upward."
             : covXY < -0.1
-              ? "Because s₁₂ < 0, when X₁ increases, X₂ tends to decrease. The data cloud elongates diagonally downward into Quadrants II and IV."
-              : "Because s₁₂ ≈ 0, the features are virtually uncorrelated. The data cloud shows no dominant diagonal tilt."}
+              ? "Because s₁₂ < 0, when X₁ increases, X₂ tends to decrease—elongating the cloud downward."
+              : "Because s₁₂ ≈ 0, the features exhibit near-zero linear correlation."}
+        </p>
+        <p className="mt-2">
+          Notice that whenever <InlineMath tex="s_{12} \neq 0" />, the coordinate axes carry
+          redundant shared variance. In <strong>Stage 04 (Eigenvectors &amp; Eigenvalues)</strong>,
+          we diagonalize <InlineMath tex="\boldsymbol{\Sigma}" /> to rotate into uncorrelated axes.
         </p>
       </div>
     </div>

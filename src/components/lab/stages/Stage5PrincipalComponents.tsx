@@ -15,6 +15,9 @@ export function Stage5PrincipalComponents({ state, actions }: StageProps) {
   const [l1, l2] = pca.eigenvalues;
   const evr1Pct = (pca.explainedVarianceRatios[0] * 100).toFixed(1);
   const evr2Pct = (pca.explainedVarianceRatios[1] * 100).toFixed(1);
+  const n = pca.projectedPoints.length;
+  const scoreCov =
+    pca.projectedPoints.reduce((acc, p) => acc + p.score1 * p.score2, 0) / Math.max(1, n - 1);
 
   return (
     <div className="space-y-6">
@@ -23,19 +26,33 @@ export function Stage5PrincipalComponents({ state, actions }: StageProps) {
           Stage 05: Understanding Principal Components
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
-          Principal components form a new, rotated orthogonal coordinate system aligned with the
-          natural dispersion of the data.{" "}
-          <strong className="text-interactive font-semibold">PC1</strong> is the line through the
-          centroid along which variance is maximized.{" "}
-          <strong className="text-highlight font-semibold">PC2</strong> captures all remaining
-          variance along the orthogonal direction.
+          Principal components form an ordered, orthogonal coordinate basis aligned with the natural
+          dispersion of the centered data.{" "}
+          <strong className="text-interactive font-semibold">PC1</strong> captures maximal sample
+          variance, and <strong className="text-highlight font-semibold">PC2</strong> captures the
+          maximum remaining variance perpendicular to PC1.
         </p>
       </div>
 
       <Equation
         label="Principal Directions Ranking"
-        tex={String.raw`\text{Var}(\mathbf{w}_1^\top \mathbf{x}) = \lambda_1 \ge \lambda_2 = \text{Var}(\mathbf{w}_2^\top \mathbf{x}), \quad \mathbf{w}_1 \perp \mathbf{w}_2`}
-        caption="Eigenvalues directly equal the projected variance along each principal component."
+        tex={String.raw`\operatorname{Var}(\mathbf{w}_1^\top \mathbf{x}_c) = \lambda_1 \ge \lambda_2 = \operatorname{Var}(\mathbf{w}_2^\top \mathbf{x}_c), \quad \mathbf{w}_1 \perp \mathbf{w}_2`}
+        where={[
+          {
+            symbol: String.raw`\mathbf{w}_1, \mathbf{w}_2`,
+            description:
+              "Orthonormal principal component directions ($\\|\\mathbf{w}_j\\|_2 = 1$, $\\mathbf{w}_1^\\top\\mathbf{w}_2 = 0$).",
+          },
+          {
+            symbol: String.raw`\mathbf{x}_c`,
+            description: "Mean-centered observation vector in $\\mathbb{R}^2$.",
+          },
+          {
+            symbol: String.raw`\lambda_1, \lambda_2`,
+            description:
+              "Eigenvalues matching the exact sample variance captured along PC1 and PC2.",
+          },
+        ]}
       />
 
       {/* Axis Toggles */}
@@ -86,14 +103,18 @@ export function Stage5PrincipalComponents({ state, actions }: StageProps) {
         </table>
       </div>
 
-      <div className="rounded-lg border border-border bg-pale/25 p-4 text-xs leading-relaxed text-foreground/85">
+      <div className="rounded-lg border-l-4 border-interactive bg-pale/25 p-4 text-xs leading-relaxed text-foreground/85">
         <p className="font-semibold text-interactive font-mono uppercase tracking-wider">
-          Why are PCs Decoupled (Covariance = 0)?
+          Uncorrelated Scores &amp; Next Stage
         </p>
         <p className="mt-1.5">
-          In the original basis (X₁, X₂), features covary with covariance s₁₂. But when transformed
-          into the principal component coordinate system (PC1, PC2), their cross-covariance is
-          strictly zero: Cov(z₁, z₂) = 0. PCA completely eliminates linear feature redundancy.
+          Transforming centered points into principal scores yields empirical cross-covariance{" "}
+          <span className="font-mono font-semibold text-foreground">
+            Cov(z₁, z₂) = {Math.abs(scoreCov).toFixed(6)} ≈ 0
+          </span>{" "}
+          (linear uncorrelatedness, though not general statistical independence unless jointly
+          Gaussian). Next, <strong>Stage 06 (Data Projection)</strong> drops points onto a chosen
+          lower-dimensional subspace.
         </p>
       </div>
     </div>

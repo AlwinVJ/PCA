@@ -326,7 +326,7 @@ export function PcaScatterCanvas({
                       />
                     </>
                   )}
-                  {projectionTarget === "pc2" && (
+                  {(projectionTarget === "pc2" || projectionTarget === "both") && (
                     <>
                       <line
                         x1={toSvgX(originX)}

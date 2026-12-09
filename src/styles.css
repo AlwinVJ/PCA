@@ -171,22 +171,28 @@ body {
   width: 100%;
 }
 
-/* Equations wrap instead of scrolling horizontally */
+/* Equations wrap smoothly and scroll inside their own container only if wider than mobile viewport */
 .math-wrap {
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;
+  min-width: 0;
 }
 .math-wrap .katex {
   white-space: normal;
-  font-size: 1.15em;
-}
-.math-wrap .katex .base {
-  margin-bottom: 0.4em;
+  font-size: 1.08em;
 }
 .math-wrap .katex-display {
-  margin: 0.5em 0;
+  margin: 0.6em 0;
+  padding: 0.25rem 0;
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;
+}
+.math-wrap .katex-display > .katex {
+  font-size: 1.15em;
+  line-height: 1.5;
+}
+.math-wrap .katex-display .katex .base {
+  margin-bottom: 0.35em;
 }

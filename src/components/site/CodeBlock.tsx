@@ -54,22 +54,26 @@ export function CodeBlock({
       </div>
       <Highlight code={code.trim()} language={language} theme={theme}>
         {({ tokens, getLineProps, getTokenProps }) => (
-          <pre className="px-4 py-4 font-mono text-[0.85rem] leading-relaxed whitespace-pre-wrap break-words sm:px-5">
-            {tokens.map((line, i) => (
-              <div
-                key={i}
-                {...getLineProps({ line })}
-                className="grid grid-cols-[2rem_minmax(0,1fr)]"
-              >
-                <span className="select-none text-right pr-3 text-deep-foreground/25">{i + 1}</span>
-                <span>
-                  {line.map((token, k) => (
-                    <span key={k} {...getTokenProps({ token })} />
-                  ))}
-                </span>
-              </div>
-            ))}
-          </pre>
+          <div className="overflow-x-auto">
+            <pre className="px-4 py-4 font-mono text-[0.85rem] leading-relaxed whitespace-pre-wrap break-words sm:px-5">
+              {tokens.map((line, i) => (
+                <div
+                  key={i}
+                  {...getLineProps({ line })}
+                  className="grid grid-cols-[2rem_minmax(0,1fr)]"
+                >
+                  <span className="select-none pr-3 text-right text-deep-foreground/25">
+                    {i + 1}
+                  </span>
+                  <span>
+                    {line.map((token, k) => (
+                      <span key={k} {...getTokenProps({ token })} />
+                    ))}
+                  </span>
+                </div>
+              ))}
+            </pre>
+          </div>
         )}
       </Highlight>
     </figure>

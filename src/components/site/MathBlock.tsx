@@ -30,8 +30,8 @@ export function Equation({
       )}
       <div className="math-wrap text-center text-deep" dangerouslySetInnerHTML={{ __html: html }} />
       {caption && (
-        <figcaption className="mt-4 text-center text-sm text-muted-foreground">
-          {caption}
+        <figcaption className="mt-4 text-center text-sm leading-relaxed text-muted-foreground">
+          <FormattedText text={caption} />
         </figcaption>
       )}
       {where && where.length > 0 && (

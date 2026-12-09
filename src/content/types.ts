@@ -22,10 +22,17 @@ export interface LessonCallout {
   text: string;
 }
 
+export interface LessonTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}
+
 export interface LessonSection {
   title: string;
   paragraphs: string[];
   equations?: LessonEquation[];
+  tables?: LessonTable[];
   code?: LessonCode;
   callout?: LessonCallout;
 }

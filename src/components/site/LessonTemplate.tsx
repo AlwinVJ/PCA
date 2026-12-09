@@ -210,6 +210,46 @@ export function LessonTemplate({
                 />
               ))}
 
+              {section.tables?.map((tbl, tblIdx) => (
+                <figure
+                  key={tblIdx}
+                  className="my-8 overflow-hidden rounded-md border border-border bg-card"
+                >
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[480px] text-left text-sm">
+                      <thead className="border-b border-border bg-pale/40 font-mono text-xs uppercase tracking-wider text-deep">
+                        <tr>
+                          {tbl.headers.map((header, hIdx) => (
+                            <th key={hIdx} className="px-4 py-3 font-semibold">
+                              <FormattedText text={header} />
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {tbl.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-pale/15">
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`px-4 py-3 leading-relaxed ${cIdx === 0 ? "font-medium text-deep" : "text-foreground/85"}`}
+                              >
+                                <FormattedText text={cell} />
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {tbl.caption && (
+                    <figcaption className="border-t border-border bg-pale/15 px-4 py-2.5 text-xs text-muted-foreground">
+                      <FormattedText text={tbl.caption} />
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+
               {section.code && (
                 <CodeBlock
                   filename={section.code.filename}
@@ -219,13 +259,33 @@ export function LessonTemplate({
               )}
 
               {section.callout && (
-                <aside className="my-8 rounded-md border-l-4 border-highlight bg-pale/35 px-6 py-5 text-foreground/90">
-                  <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-highlight">
-                    {section.callout.title}
+                <aside
+                  className={`my-8 rounded-md border-l-4 px-6 py-5 text-foreground/90 ${
+                    section.callout.type === "warning" || section.callout.type === "misconception"
+                      ? "border-highlight bg-highlight/10"
+                      : section.callout.type === "tip"
+                        ? "border-interactive bg-interactive/10"
+                        : "border-deep bg-pale/35"
+                  }`}
+                >
+                  <p
+                    className={`font-mono text-xs font-semibold uppercase tracking-[0.18em] ${
+                      section.callout.type === "warning" || section.callout.type === "misconception"
+                        ? "text-highlight"
+                        : section.callout.type === "tip"
+                          ? "text-interactive"
+                          : "text-deep"
+                    }`}
+                  >
+                    {section.callout.type === "warning"
+                      ? `Warning · ${section.callout.title}`
+                      : section.callout.type === "misconception"
+                        ? `Misconception Check · ${section.callout.title}`
+                        : section.callout.title}
                   </p>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground/80">
+                  <div className="mt-2 text-sm leading-relaxed text-foreground/85">
                     <FormattedText text={section.callout.text} />
-                  </p>
+                  </div>
                 </aside>
               )}
             </section>

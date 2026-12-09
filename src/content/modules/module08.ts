@@ -152,8 +152,8 @@ export const module08Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "Sample covariance estimates are unstable when sample size n is small.",
-      "When p is small (p <= 4), modern models handle all features natively without dimensional compression.",
+      "Sample covariance estimates are unstable when sample size $n$ is small.",
+      "When $p$ is small ($p \\le 4$), modern models handle all features natively without dimensional compression.",
       "Avoid PCA on small sample sizes where estimation noise exceeds compression value.",
     ],
   },
@@ -162,26 +162,76 @@ export const module08Lessons: Record<string, LessonContent> = {
     slug: "situations-where-dimensionality-reduction-is-unnecessary",
     title: "Situations where dimensionality reduction is unnecessary",
     introduction:
-      "Modern machine learning algorithms are increasingly equipped with built-in regularization and feature selection mechanisms that handle high-dimensional data natively without requiring PCA.",
+      "Beyond models with built-in regularization or feature selection, understanding the core structural limitations of PCA helps practitioners avoid misapplying dimensionality reduction when simpler or nonlinear methods fit better.",
     objectives: [
       "Identify models with native high-dimensional handling (L1 regularized linear models, tree ensembles).",
-      "Understand when raw feature space is already sparse and orthogonal.",
+      "Review all seven core structural limitations of PCA alongside practical examples.",
       "Evaluate when PCA adds architectural complexity without performance gain.",
     ],
     sections: [
       {
         title: "Models That Handle High Dimensions Naturally",
         paragraphs: [
-          "• **Tree-based Ensembles (XGBoost, LightGBM, Random Forest)**: Decision trees evaluate split criteria feature-by-feature. They are invariant to monotonic transformations and naturally ignore uninformative or collinear features without needing PCA.",
+          "• **Tree-based Ensembles (XGBoost, LightGBM, Random Forest)**: Decision trees evaluate split criteria feature-by-feature. They are invariant to monotonic transformations and naturally handle collinear features without needing PCA.",
           "• **L1 Regularized Models (Lasso, ElasticNet)**: Perform embedded feature selection directly aligned with the supervised target, discarding irrelevant predictors without creating uninterpretable linear mixtures.",
           "• **Text and Bag-of-Words (High-Dimensional Sparse Data)**: Sparse text matrices ($p = 50{,}000$) are handled natively by linear SVMs and Logistic Regression using sparse matrix solvers. PCA densifies sparse matrices, turning $99\\%$ zeros into dense floats and causing massive memory explosion.",
+        ],
+      },
+      {
+        title: "Summary of Core PCA Limitations",
+        paragraphs: [
+          "Before adding PCA to a modeling workflow, verify that none of these seven structural limitations undermines your objective:",
+        ],
+        tables: [
+          {
+            caption:
+              "The seven fundamental limitations of Principal Component Analysis with concrete practical examples.",
+            headers: ["Limitation", "Explanation", "Practical Example"],
+            rows: [
+              [
+                "1. Linear Relationships Only",
+                "PCA projects onto flat linear subspaces and cannot unfold curved manifolds.",
+                "Projecting points lying along a 3D Swiss Roll or concentric circles merges distinct layers together.",
+              ],
+              [
+                "2. Sensitive to Feature Scaling",
+                "Raw covariance PCA depends heavily on arbitrary measurement units.",
+                "Mixing Salary in USD ($\\text{Var} \\approx 10^8$) and Age in years ($\\text{Var} \\approx 10^2$) causes PC1 to align $99.9\\%$ with Salary.",
+              ],
+              [
+                "3. Sensitive to Outliers",
+                "Squared deviations amplify extreme observations, pulling principal axes toward outliers.",
+                "A single faulty sensor reading $100\\sigma$ away rotates PC1 directly toward the outlier to minimize squared error.",
+              ],
+              [
+                "4. May Discard Low-Variance Signal",
+                "Small-variance axes are dropped even when they contain crucial predictive signal.",
+                "A subtle diagnostic biomarker ($\\sigma^2 = 0.04$) separates disease classes while patient height noise ($\\sigma^2 = 100$) dominates PC1.",
+              ],
+              [
+                "5. Reduces Interpretability",
+                "Each principal component blends all original variables into dense linear combinations.",
+                "Denying a bank loan based on $z_1 = 0.38\\,\\text{age} - 0.45\\,\\text{income} + \\dots$ violates explainability rules.",
+              ],
+              [
+                "6. Does Not Use Class Labels",
+                "PCA is completely unsupervised and ignores supervised target alignment.",
+                "Two distinct classes separated perpendicular to the largest overall spread collapse together when projected to 1D.",
+              ],
+              [
+                "7. Cannot Automatically Choose $k$",
+                "PCA computes all components; choosing $k$ requires external heuristics or validation.",
+                "Analysts must pick $k$ manually via scree elbows, $90\\%\\text{–}95\\%$ cumulative EVR, or cross-validation.",
+              ],
+            ],
+          },
         ],
       },
     ],
     takeaways: [
       "Gradient boosted trees and Random Forests handle high-dimensional correlated features natively.",
-      "Do not apply standard PCA to large sparse matrices (like text Bag-of-Words) because it destroys sparsity.",
-      "Avoid introducing PCA into machine learning pipelines unless a clear empirical need is proven.",
+      "Do not apply standard PCA to large sparse matrices (such as Bag-of-Words) because it destroys sparsity.",
+      "Always weigh PCA's seven limitations—linearity, scaling/outlier sensitivity, interpretability loss, label blindness, low-variance signal loss, and manual $k$ choice.",
     ],
   },
 };

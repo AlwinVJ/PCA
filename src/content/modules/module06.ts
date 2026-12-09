@@ -119,14 +119,14 @@ class ScratchPCA:
     objectives: [
       "Execute each algebraic step sequentially in Python.",
       "Inspect intermediate outputs: mean vector, centered matrix, covariance, eigenvalues.",
-      "Verify the identity: Z^T Z / (n - 1) = diag(\\lambda_1, ..., \\lambda_k).",
-      "Demonstrate reconstruction error minimization.",
+      "Verify the identity: $\\frac{1}{n-1} Z^\\top Z = \\operatorname{diag}(\\lambda_1, \\dots, \\lambda_k)$.",
+      "Verify that manual NumPy PCA matches `sklearn.decomposition.PCA` within floating-point tolerance.",
     ],
     sections: [
       {
         title: "Sequential Execution Script",
         paragraphs: [
-          "This script demonstrates the exact mathematical pipeline on our running 5x2 dataset, verifying that the empirical covariance of the projected scores is strictly diagonal with entries matching the eigenvalues.",
+          "This script demonstrates the exact mathematical pipeline on our running $5 \\times 2$ dataset, verifying that the empirical covariance of the projected scores is strictly diagonal with entries matching the eigenvalues.",
         ],
         code: {
           filename: "step_by_step_pca.py",
@@ -176,10 +176,109 @@ print("Matches lambda_1?", np.isclose(np.var(Z_1, ddof=1), evals[0]))
 X_recon = (Z_1 @ W_1.T) + mu
 print("Reconstructed data:\\n", X_recon)
 
-# 8. Compute Mean Squared Reconstruction Error
-msre = np.sum((X - X_recon)**2) / (n - 1)
-print("Reconstruction error (MSRE):", msre)
-print("Matches discarded lambda_2?", np.isclose(msre, evals[1]))`,
+# 8. Compute Frobenius reconstruction error & MSE
+frob_sq_error = np.sum((X - X_recon) ** 2)
+var_loss = frob_sq_error / (n - 1)
+mse = frob_sq_error / n
+print("Total Frobenius squared error:", frob_sq_error)
+print("Error / (n - 1) matches lambda_2?", np.isclose(var_loss, evals[1]))
+print("Sample MSE:", mse)`,
+        },
+      },
+      {
+        title: "Complete Executable Workflow & Sklearn Verification",
+        paragraphs: [
+          "The full workflow below uses **NumPy**, **Pandas**, **Matplotlib**, and **Scikit-learn** on the reproducible Wine chemical dataset (`random_state=42` where applicable). It covers data loading, exploratory analysis, standardization, mean centering, covariance eigendecomposition, scree visualization, reconstruction error evaluation, and numerical verification against `sklearn.decomposition.PCA`.",
+        ],
+        code: {
+          filename: "complete_pca_workflow.py",
+          language: "python",
+          code: `import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+# 1. Load dataset & 2. Exploratory Data Analysis (EDA)
+wine = load_wine(as_frame=True)
+df = wine.data
+print(f"Dataset shape: {df.shape[0]} samples x {df.shape[1]} features")
+print("\\nSummary Statistics (first 4 features):")
+print(df.iloc[:, :4].describe().round(3))
+
+# 3. Feature scaling (Z-score standardization because units differ wildly)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(df.values)
+
+# 4. Explicit mean centering verification
+mu = np.mean(X_scaled, axis=0)
+X_centered = X_scaled - mu
+assert np.allclose(np.mean(X_centered, axis=0), 0.0, atol=1e-12)
+
+# 5. Covariance matrix calculation with (n - 1) denominator
+n, p = X_centered.shape
+cov_matrix = (X_centered.T @ X_centered) / (n - 1)
+
+# 6. Eigenvalue decomposition & 7. Descending sort
+eigenvalues, eigenvectors = np.linalg.eigh(cov_matrix)
+idx = np.argsort(eigenvalues)[::-1]
+eigenvalues = eigenvalues[idx]
+eigenvectors = eigenvectors[:, idx]
+
+# Apply deterministic sign convention matching scikit-learn (svd_flip)
+for j in range(p):
+    max_row = np.argmax(np.abs(eigenvectors[:, j]))
+    if eigenvectors[max_row, j] < 0:
+        eigenvectors[:, j] *= -1
+
+# 8. Explained variance and cumulative explained variance
+evr = eigenvalues / np.sum(eigenvalues)
+cum_evr = np.cumsum(evr)
+
+# 9. Select number of components (e.g., k for >= 80% cumulative variance)
+k = int(np.searchsorted(cum_evr, 0.80) + 1)
+print(f"\\nSelected k = {k} components capturing {cum_evr[k - 1] * 100:.2f}% variance")
+
+# 10. Projection into k-dimensional subspace
+W_k = eigenvectors[:, :k]
+scores_manual = X_centered @ W_k
+
+# 11. Reconstruction back to scaled feature space & 12. Reconstruction error
+X_reconstructed = scores_manual @ W_k.T + mu
+frob_sq_error = np.sum((X_centered - X_reconstructed) ** 2)
+mse_manual = np.mean((X_centered - X_reconstructed) ** 2)
+theoretical_frob_sq = (n - 1) * np.sum(eigenvalues[k:])
+print(f"Frobenius ||Xc - Xhat||^2 : {frob_sq_error:.6f} (theory: {theoretical_frob_sq:.6f})")
+print(f"Sample MSE (1/n)          : {mse_manual:.6f}")
+
+# 13. Scree plot & 14. Cumulative explained variance visualization
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+indices = np.arange(1, p + 1)
+ax1.plot(indices, eigenvalues, marker="o", color="#024950", linewidth=2)
+ax1.set_title("Scree Plot (Eigenvalues)")
+ax1.set_xlabel("Principal Component")
+ax1.set_ylabel("Eigenvalue")
+ax1.grid(True, linestyle="--", alpha=0.4)
+
+ax2.plot(indices, cum_evr * 100, marker="s", color="#0FA4AF", linewidth=2)
+ax2.axhline(80, color="#964734", linestyle="--", label="80% Threshold")
+ax2.set_title("Cumulative Explained Variance")
+ax2.set_xlabel("Number of Components (k)")
+ax2.set_ylabel("Cumulative Variance (%)")
+ax2.legend()
+ax2.grid(True, linestyle="--", alpha=0.4)
+plt.tight_layout()
+plt.savefig("pca_diagnostics.png", dpi=150)
+
+# 15. Verify mathematical equivalence against sklearn.decomposition.PCA
+pca_sklearn = PCA(n_components=k, svd_solver="full", random_state=42)
+scores_sklearn = pca_sklearn.fit_transform(X_scaled)
+
+assert np.allclose(eigenvalues[:k], pca_sklearn.explained_variance_, rtol=1e-6)
+assert np.allclose(evr[:k], pca_sklearn.explained_variance_ratio_, rtol=1e-6)
+assert np.allclose(np.abs(scores_manual), np.abs(scores_sklearn), rtol=1e-6)
+print("Verification passed: manual PCA matches sklearn.decomposition.PCA within 1e-6 tolerance.")`,
         },
       },
     ],
@@ -225,7 +324,7 @@ pca_pipeline = Pipeline([
     ('pca', PCA(n_components=2))
 ])
 
-# Fit on training data and transform
+# Fit and transform
 X_reduced = pca_pipeline.fit_transform(X)
 
 pca_step = pca_pipeline.named_steps['pca']
@@ -233,6 +332,51 @@ print("Retained components shape:", X_reduced.shape)
 print("Principal axes (eigenvectors):\\n", pca_step.components_)
 print("Explained variance ratio:", pca_step.explained_variance_ratio_)
 print("Total variance explained:", np.sum(pca_step.explained_variance_ratio_))`,
+        },
+      },
+      {
+        title: "Preventing PCA Data Leakage in Supervised Pipelines",
+        paragraphs: [
+          "A critical engineering mistake occurs when scaling or PCA is fitted on the *entire* dataset before `train_test_split`. Doing so leaks the test set's empirical mean, standard deviation, and covariance eigenvectors into training and cross-validation.",
+          "**Incorrect workflow (causes data leakage)**:",
+          "1. Fit `StandardScaler` on all of $X$.",
+          "2. Fit `PCA` on all of $X_{\\text{scaled}}$.",
+          "3. Split the pre-transformed data into training and testing sets.",
+          "**Correct leak-free workflow**: Always split first, then wrap `StandardScaler`, `PCA`, and the downstream classifier (such as `LogisticRegression`) inside a `sklearn.pipeline.Pipeline`:",
+        ],
+        code: {
+          filename: "leak_free_pca_pipeline.py",
+          language: "python",
+          code: `from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+# 1. Load dataset and split FIRST (strict holdout separation)
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=42
+)
+
+# 2. Construct leak-free Pipeline
+clf_pipeline = Pipeline([
+    ("scaler", StandardScaler()),
+    ("pca", PCA(n_components=10, random_state=42)),
+    ("clf", LogisticRegression(max_iter=1000, random_state=42)),
+])
+
+# 3. Fit ONLY on training data; transform applies train statistics to test data
+clf_pipeline.fit(X_train, y_train)
+y_pred = clf_pipeline.predict(X_test)
+print(f"Leak-free Test Accuracy: {accuracy_score(y_test, y_pred):.4f}")`,
+        },
+        callout: {
+          type: "warning",
+          title: "Never Fit Preprocessing Before Splitting",
+          text: "Every parameter estimated from data—the scaler mean $\\boldsymbol{\\mu}$, scaler standard deviation $\\boldsymbol{\\sigma}$, and PCA directions $V_k$—must be computed strictly on `X_train` (and within each cross-validation fold via `Pipeline`).",
         },
       },
     ],
@@ -289,7 +433,7 @@ print("Total variance explained:", np.sum(pca_step.explained_variance_ratio_))`,
           "  - `'full'`: Exact standard LAPACK SVD (`gesdd`). Ideal for smaller datasets.",
           "  - `'randomized'`: Halko et al.'s randomized SVD algorithm. Extremely fast for massive datasets where $k \\ll \\min(n, p)$.",
           "  - `'arpack'`: Truncated SVD via scipy.sparse.linalg.svds.",
-          "• `whiten=True`: Multiplies components by $\\sqrt{n} / s_j$, setting output variance to 1.0 for each component.",
+          "• `whiten=True`: Divides each projected score by its component standard deviation factor $\\sqrt{\\lambda_j} = \\sigma_j / \\sqrt{n-1}$, setting the sample variance of each output component to $1.0$.",
         ],
       },
     ],
@@ -357,8 +501,8 @@ print("Total variance explained:", np.sum(pca_step.explained_variance_ratio_))`,
     introduction:
       "The inverse_transform() method reconstructs points from the lower-dimensional latent space back into the original feature space, enabling reconstruction error evaluation and image restoration.",
     objectives: [
-      "Formulate the reconstruction equation: \\hat{X} = Z W_k^T + \\mu.",
-      "Use inverse_transform to visualize compressed images.",
+      "Formulate the reconstruction equation: $\\hat{X} = Z W_k^\\top + \\mathbf{1}_n \\boldsymbol{\\mu}^\\top$.",
+      "Use `inverse_transform` to visualize compressed images.",
       "Calculate residual reconstruction errors across samples.",
     ],
     sections: [
@@ -367,13 +511,13 @@ print("Total variance explained:", np.sum(pca_step.explained_variance_ratio_))`,
         paragraphs: [
           "Given transformed coordinates $Z \\in \\mathbb{R}^{n \\times k}$, `inverse_transform` projects back onto the original $p$-dimensional axes:",
           "$$\\hat{X} = Z W_k^\\top + \\mathbf{1}_n \\boldsymbol{\\mu}^\\top$$",
-          "Because $k < p$, $\\hat{X}$ is a low-rank approximation of $X$. The difference $X - \\hat{X}$ represents the discarded noise.",
+          "Because $k < p$, $\\hat{X}$ is a low-rank approximation of $X$. The difference $X - \\hat{X}$ represents the discarded subspace residual.",
         ],
       },
     ],
     takeaways: [
-      "inverse_transform maps from \\mathbb{R}^k back to \\mathbb{R}^p.",
-      "It adds back the empirical feature mean vector \\boldsymbol{\\mu}.",
+      "`inverse_transform` maps from $\\mathbb{R}^k$ back to $\\mathbb{R}^p$.",
+      "It adds back the empirical feature mean vector $\\boldsymbol{\\mu}$.",
       "Enables inspection of compression fidelity and calculation of reconstruction loss.",
     ],
   },

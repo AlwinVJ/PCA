@@ -80,39 +80,46 @@ export const module03Lessons: Record<string, LessonContent> = {
     introduction:
       "A core tenet of PCA is that variance equals information. Understanding why maximizing variance is a mathematically sound surrogate for preserving structure is fundamental to understanding the algorithm.",
     objectives: [
-      "Examine the relationship between variance and information content.",
-      "Understand how maximizing variance preserves relative pairwise distances.",
-      "Learn the information-theoretic justification for variance preservation.",
-      "Recognize the fundamental limitation: variance is not always predictive of external labels.",
+      "Understand why high variance captures statistical spread, not necessarily target relevance.",
+      "Distinguish maximum-variance subspace optimality from pairwise-distance or neighborhood preservation.",
+      "Learn the information-theoretic justification under Gaussian assumptions.",
+      "Recognize with a practical classification example how low-variance features can carry critical signal.",
     ],
     sections: [
       {
-        title: "Variance as Information Capacity",
+        title: "Variance as a Spread Criterion (Not Predictive Importance)",
         paragraphs: [
-          "If all observations have the exact same value for a feature (e.g., every patient has blood oxygen $= 98\\%$), that feature has variance $\\sigma^2 = 0$. It communicates zero bits of differential information.",
-          "Conversely, when a feature exhibits high variance, observations are widely separated, allowing us to discriminate between different individuals.",
-          "Under a Gaussian distribution assumption $\\mathcal{N}(\\boldsymbol{\\mu}, \\Sigma)$, the differential entropy (information content) is directly proportional to the logarithm of the determinant of the covariance matrix:",
+          "If all observations share the exact same value for a feature (variance $\\sigma^2 = 0$), that feature has zero variation across samples. Conversely, high variance indicates wide numerical spread along a direction.",
+          "However, **high variance does not automatically indicate high predictive importance**. Because PCA is strictly unsupervised and ignores any target label $y$, a high-variance direction may simply reflect uninformative measurement variation or confounders, whereas a subtle low-variance direction may cleanly separate classes.",
+          "For example, consider predicting whether tumors are malignant ($y=1$) or benign ($y=0$) from two measurements: cell diameter variation across healthy demographics ($\\operatorname{Var}(X_1) = 100$, unrelated to malignancy) and a specialized nuclear enzyme ratio ($\\operatorname{Var}(X_2) = 0.04$, where benign cells cluster around $0.1$ and malignant cells cluster around $0.5$). Unsupervised PCA assigns $99.96\\%$ of total variance to $X_1$ and discards $X_2$ if truncated to $k = 1$, destroying classification accuracy.",
+          "Under a multivariate Gaussian assumption $\\mathcal{N}(\\boldsymbol{\\mu}, \\Sigma)$, differential entropy is proportional to $\\ln \\det(\\Sigma)$, so retaining the top eigenvalues maximizes retained Gaussian differential entropy:",
         ],
         equations: [
           {
             label: "Differential Entropy of Multivariate Gaussian",
             tex: String.raw`H(X) = \frac{1}{2} \ln \left( (2\pi e)^p \det(\Sigma) \right) = \frac{1}{2} \sum_{j=1}^p \ln(\lambda_j) + \text{constant}`,
             caption:
-              "Maximizing captured eigenvalues \\lambda_j directly maximizes the entropy (information content) retained in the projection.",
+              "Under Gaussian assumptions, retaining the largest eigenvalues $\\lambda_j$ maximizes retained differential entropy.",
           },
         ],
       },
       {
-        title: "Preserving Pairwise Euclidean Distances",
+        title: "Subspace Optimality vs Pairwise Distance Preservation",
         paragraphs: [
-          "By the Eckart-Young-Mirsky theorem, projecting data onto the subspace spanned by the top $k$ principal components provides the best possible rank-$k$ approximation of the original pairwise distance matrix in the Frobenius norm.",
+          "By the **Eckart–Young–Mirsky theorem**, projecting centered data onto the top $k$ principal eigenvectors solves two equivalent optimization problems simultaneously: it **maximizes total retained variance** $\\operatorname{Tr}(W_k^\\top \\Sigma W_k)$ and **minimizes total squared reconstruction error** $\\|X_c - \\hat{X}_c\\|_F^2$ among all $k$-dimensional linear subspaces.",
+          "Notice the critical distinction: PCA does **not** directly optimize the preservation of individual pairwise Euclidean distances or local neighborhoods. Algorithms designed explicitly for pairwise distances or neighborhood preservation—such as **Multidimensional Scaling (MDS)** (which minimizes pairwise distance stress), **t-SNE**, or **UMAP**—solve fundamentally different optimization objectives.",
         ],
+        callout: {
+          type: "misconception",
+          title: "Variance ≠ Predictive Signal",
+          text: "Always evaluate whether discarded low-variance components carry supervised predictive signal before dropping them in classification or regression pipelines.",
+        },
       },
     ],
     takeaways: [
-      "Features with zero variance convey zero discriminatory information.",
-      "Under Gaussian assumptions, maximizing captured variance maximizes information entropy.",
-      "PCA preserves original pairwise Euclidean distances better than any other linear rank-k projection.",
+      "PCA maximizes retained variance and minimizes total squared reconstruction error $\\|X_c - \\hat{X}_c\\|_F^2$.",
+      "High variance measures data spread, not supervised predictive relevance—low-variance features can be vital for classification.",
+      "PCA finds the optimal linear subspace under the squared reconstruction-error criterion, rather than optimizing local neighborhoods or pairwise-distance stress like t-SNE, UMAP, or MDS.",
     ],
   },
 
@@ -131,25 +138,48 @@ export const module03Lessons: Record<string, LessonContent> = {
       {
         title: "Clarifying Terms: Directions, Loadings, and Scores",
         paragraphs: [
-          "• **Principal Direction (Eigenvector $\\mathbf{w}_j$)**: A unit vector in $\\mathbb{R}^p$ defining the $j$-th axis in the original feature space: $\\|\\mathbf{w}_j\\|_2 = 1$.",
-          "• **Component Loadings ($\\mathbf{l}_j$)**: The eigenvector scaled by the standard deviation of that component: $\\mathbf{l}_j = \\sqrt{\\lambda_j} \\mathbf{w}_j$. Loadings equal the Pearson correlation between original features and the component (for standardized data).",
-          "• **Component Scores ($\\mathbf{z}_j$)**: The actual coordinates of the data points along the new axis: $\\mathbf{z}_j = X_c \\mathbf{w}_j \\in \\mathbb{R}^n$.",
+          "The terms **eigenvectors**, **loadings**, and **scores** refer to distinct mathematical objects and should not be used interchangeably:",
+          "• **Principal Component Directions (Unit Eigenvectors $V$ / $\\mathbf{v}_j$)**: Unit-length vectors ($\\|\\mathbf{v}_j\\|_2 = 1$) in the original feature space $\\mathbb{R}^p$ defining the orthogonal principal axes. Each entry $v_{mj}$ measures the weight of feature $m$ on direction $j$.",
+          "• **PCA Loadings ($L = V \\Lambda^{1/2}$ / $\\mathbf{l}_j = \\sqrt{\\lambda_j}\\mathbf{v}_j$)**: Describe how original features contribute to and correlate with principal components. When data is standardized (correlation PCA), $l_{mj} = \\sqrt{\\lambda_j}\\,v_{mj}$ equals the exact Pearson correlation between feature $m$ and principal component $j$. (Note: some texts refer to raw eigenvector entries $v_{mj}$ as 'unscaled loadings'—always check normalization.)",
+          "• **PCA Scores ($T = X_c V$)**: The transformed coordinates of observations after projecting centered data $X_c \\in \\mathbb{R}^{n \\times p}$ onto the selected principal component directions $V_k \\in \\mathbb{R}^{p \\times k}$: $T = X_c V_k \\in \\mathbb{R}^{n \\times k}$.",
+        ],
+        equations: [
+          {
+            label: "Scores Transformation Matrix",
+            tex: String.raw`T = X_c V_k`,
+            where: [
+              {
+                symbol: String.raw`T \in \mathbb{R}^{n \times k}`,
+                description:
+                  "Matrix of principal component scores (coordinates of the $n$ projected observations).",
+              },
+              {
+                symbol: String.raw`X_c \in \mathbb{R}^{n \times p}`,
+                description: "Mean-centered data matrix.",
+              },
+              {
+                symbol: String.raw`V_k \in \mathbb{R}^{p \times k}`,
+                description:
+                  "Matrix whose columns are the top $k$ orthonormal principal component directions (eigenvectors).",
+              },
+            ],
+          },
         ],
       },
       {
-        title: "Sequential Construction",
+        title: "Sequential Construction and Uncorrelatedness",
         paragraphs: [
           "Principal components are ordered strictly by the variance they capture:",
           "$$\\operatorname{Var}(Z_1) = \\lambda_1 \\ge \\operatorname{Var}(Z_2) = \\lambda_2 \\ge \\dots \\ge \\operatorname{Var}(Z_p) = \\lambda_p \\ge 0$$",
-          "Every component $Z_j$ is completely uncorrelated with all other components $Z_m$ ($j \\neq m$), meaning $\\operatorname{Cov}(Z_j, Z_m) = 0$.",
+          "Every component score vector $Z_j$ is linearly uncorrelated with all other components $Z_m$ ($j \\neq m$), meaning $\\operatorname{Cov}(Z_j, Z_m) = 0$. Note that zero covariance guarantees **uncorrelatedness**, not general **statistical independence**, unless the variables are jointly Gaussian.",
         ],
       },
     ],
     takeaways: [
-      "Principal directions are unit eigenvectors w_j.",
-      "Loadings represent correlations between features and components: l_j = \\sqrt{\\lambda_j} w_j.",
-      "Scores are the new projected data coordinates: z = X_c w.",
-      "Components are ranked in descending order of explained variance.",
+      "Principal directions are unit eigenvectors $\\mathbf{v}_j$ ($\\|\\mathbf{v}_j\\|_2 = 1$).",
+      "Loadings describe feature contributions ($\\mathbf{l}_j = \\sqrt{\\lambda_j}\\mathbf{v}_j$ for standardized correlation-scale loadings).",
+      "Scores $T = X_c V_k$ are the projected coordinates of observations in the principal component space.",
+      "Component scores are linearly uncorrelated ($\\operatorname{Cov}(Z_j, Z_m) = 0$), which implies statistical independence only under joint Gaussianity.",
     ],
   },
 
@@ -159,10 +189,10 @@ export const module03Lessons: Record<string, LessonContent> = {
     introduction:
       "How do we mathematically find the first principal component? We formulate it as a constrained optimization problem and solve it using Lagrange multipliers, deriving the fundamental eigenvalue problem from first principles.",
     objectives: [
-      "Formulate the variance of projected data as a quadratic form: w^T \\Sigma w.",
-      "Set up the constrained optimization problem with unit norm constraint ||w||^2 = 1.",
-      "Construct the Lagrangian function L(w, \\lambda).",
-      "Solve for the stationary point to prove that w must be an eigenvector of \\Sigma.",
+      "Formulate the variance of projected data as a quadratic form: $\\mathbf{w}^\\top \\Sigma \\mathbf{w}$.",
+      "Set up the constrained optimization problem with unit norm constraint $\\|\\mathbf{w}\\|_2^2 = 1$.",
+      "Construct the Lagrangian function $\\mathcal{L}(\\mathbf{w}, \\lambda)$.",
+      "Solve for the stationary point to prove that $\\mathbf{w}$ must be an eigenvector of $\\Sigma$.",
     ],
     sections: [
       {
@@ -170,7 +200,7 @@ export const module03Lessons: Record<string, LessonContent> = {
         paragraphs: [
           "Let $X_c \\in \\mathbb{R}^{n \\times p}$ be the mean-centered data matrix, and let $\\mathbf{w} \\in \\mathbb{R}^p$ be a unit direction vector ($\\mathbf{w}^\\top \\mathbf{w} = 1$).",
           "The projected coordinate vector is $\\mathbf{z} = X_c \\mathbf{w}$. Because $X_c$ has mean zero, the projected mean is also zero: $\\bar{z} = \\frac{1}{n} \\mathbf{1}^\\top X_c \\mathbf{w} = 0$.",
-          "The sample variance of the projected data is the quadratic form governed by \\Sigma.",
+          "The sample variance of the projected data is the quadratic form governed by $\\Sigma$.",
           "To find $\\mathbf{w}$ that maximizes $\\mathbf{w}^\\top \\Sigma \\mathbf{w}$ subject to $\\mathbf{w}^\\top \\mathbf{w} = 1$, we construct the Lagrangian function with multiplier $\\lambda$.",
           "Differentiating $\\mathcal{L}$ with respect to $\\mathbf{w}$ using matrix calculus identities ($\\nabla_\\mathbf{w} (\\mathbf{w}^\\top \\Sigma \\mathbf{w}) = 2\\Sigma \\mathbf{w}$ and $\\nabla_\\mathbf{w} (\\mathbf{w}^\\top \\mathbf{w}) = 2\\mathbf{w}$) gives $2\\Sigma \\mathbf{w} - 2\\lambda \\mathbf{w} = \\mathbf{0}$, which simplifies to $\\Sigma \\mathbf{w} = \\lambda \\mathbf{w}$.",
           "To determine which eigenvector maximizes variance, substitute $\\Sigma \\mathbf{w} = \\lambda \\mathbf{w}$ back into the variance expression: $\\operatorname{Var}(\\mathbf{z}) = \\mathbf{w}^\\top \\Sigma \\mathbf{w} = \\lambda (\\mathbf{w}^\\top \\mathbf{w}) = \\lambda$. Therefore, the maximum possible projected variance equals $\\lambda_1$, the largest eigenvalue.",
@@ -180,27 +210,27 @@ export const module03Lessons: Record<string, LessonContent> = {
             label: "Variance as a Quadratic Form",
             tex: String.raw`\operatorname{Var}(\mathbf{z}) = \frac{1}{n-1} \mathbf{z}^\top \mathbf{z} = \frac{1}{n-1} (X_c \mathbf{w})^\top (X_c \mathbf{w}) = \mathbf{w}^\top \left( \frac{1}{n-1} X_c^\top X_c \right) \mathbf{w} = \mathbf{w}^\top \Sigma \mathbf{w}`,
             caption:
-              "The projected variance is a quadratic form governed by the sample covariance matrix \\Sigma.",
+              "The projected variance is a quadratic form governed by the sample covariance matrix $\\Sigma$.",
           },
           {
             label: "The Lagrangian Function",
             tex: String.raw`\mathcal{L}(\mathbf{w}, \lambda) = \mathbf{w}^\top \Sigma \mathbf{w} - \lambda (\mathbf{w}^\top \mathbf{w} - 1)`,
-            caption: "\\lambda is the Lagrange multiplier enforcing the unit-length constraint.",
+            caption: "$\\lambda$ is the Lagrange multiplier enforcing the unit-length constraint.",
           },
           {
             label: "Stationary Point Eigen-System",
             tex: String.raw`\Sigma \mathbf{w} = \lambda \mathbf{w}`,
             caption:
-              "This proves that any stationary direction w must be an eigenvector of the covariance matrix \\Sigma.",
+              "This proves that any stationary direction $\\mathbf{w}$ must be an eigenvector of the covariance matrix $\\Sigma$.",
           },
         ],
       },
     ],
     takeaways: [
-      "Projected variance is expressed as the quadratic form w^T \\Sigma w.",
-      "The Lagrange multiplier derivation proves that stationary points are eigenvectors of \\Sigma.",
-      "The captured variance directly equals the eigenvalue: Var(z) = \\lambda.",
-      "PC1 is the eigenvector associated with the maximum eigenvalue \\lambda_1.",
+      "Projected variance is expressed as the quadratic form $\\mathbf{w}^\\top \\Sigma \\mathbf{w}$.",
+      "The Lagrange multiplier derivation proves that stationary points are eigenvectors of $\\Sigma$.",
+      "The captured variance directly equals the eigenvalue: $\\operatorname{Var}(\\mathbf{z}) = \\lambda$.",
+      "PC1 aligns with the eigenvector associated with the maximum eigenvalue $\\lambda_1$.",
     ],
   },
 
@@ -244,9 +274,9 @@ export const module03Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "PC2 is constrained to be orthogonal to PC1: w_2^T w_1 = 0.",
-      "The Lagrange multiplier for orthogonality naturally vanishes (\\phi = 0).",
-      "All principal components are orthogonal eigenvectors of \\Sigma ordered by eigenvalues.",
+      "PC2 is constrained to be orthogonal to PC1: $\\mathbf{w}_2^\\top \\mathbf{w}_1 = 0$.",
+      "The Lagrange multiplier for orthogonality naturally vanishes ($\\phi = 0$).",
+      "All principal components are orthogonal eigenvectors of $\\Sigma$ ordered by eigenvalues.",
     ],
   },
 
@@ -274,7 +304,7 @@ export const module03Lessons: Record<string, LessonContent> = {
           {
             label: "Mahalanobis Distance Ellipsoid Equation",
             tex: String.raw`(\mathbf{x} - \boldsymbol{\mu})^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol{\mu}) = c^2`,
-            caption: "This equation defines a hyper-ellipsoid centered at \\boldsymbol{\\mu}.",
+            caption: "This equation defines a hyper-ellipsoid centered at $\\boldsymbol{\\mu}$.",
           },
         ],
       },
@@ -283,14 +313,14 @@ export const module03Lessons: Record<string, LessonContent> = {
         paragraphs: [
           "A related geometric transformation is **PCA Whitening**. After projecting data onto the principal components $Z = X_c W$, we divide each component by its standard deviation $\\sqrt{\\lambda_j}$:",
           "$$Z_{\\text{white}} = X_c W \\Lambda^{-1/2}$$",
-          "This scales the ellipsoid into a perfect sphere whose covariance matrix is the identity matrix $I$. Every direction now has variance 1 and zero correlation.",
+          "This scales the ellipsoid into a sphere whose sample covariance matrix is the identity matrix $I$. Every direction now has unit variance and zero linear correlation.",
         ],
       },
     ],
     takeaways: [
-      "Data covariance forms a hyper-ellipsoid in p-dimensional space.",
-      "Eigenvectors are the directions of the semi-axes; \\sqrt{\\lambda_j} are the semi-axis lengths.",
-      "Whitening rescales components by 1 / \\sqrt{\\lambda_j}, turning the data ellipsoid into a unit sphere.",
+      "Data covariance forms a hyper-ellipsoid in $p$-dimensional space.",
+      "Eigenvectors give the directions of the semi-axes; $\\sqrt{\\lambda_j}$ determine the semi-axis lengths.",
+      "Whitening rescales components by $1 / \\sqrt{\\lambda_j}$, giving each component unit sample variance.",
     ],
   },
 
@@ -301,9 +331,9 @@ export const module03Lessons: Record<string, LessonContent> = {
       "Projection translates geometric concepts into concrete numerical coordinates. Understanding how individual data points are projected onto principal axes and how reconstruction works clarifies the reversible nature of PCA.",
     objectives: [
       "Compute projected coordinates (scores) for specific numerical observations.",
-      "Understand the projection matrix P_k = W_k W_k^T.",
-      "Compute reconstructed points \\hat{x} in original feature space.",
-      "Calculate the residual error vector e = x - \\hat{x}.",
+      "Understand the projection matrix $P_k = W_k W_k^\\top$.",
+      "Compute reconstructed points $\\hat{\\mathbf{x}}$ in original feature space.",
+      "Calculate the residual error vector $\\mathbf{e} = \\mathbf{x} - \\hat{\\mathbf{x}}$.",
     ],
     sections: [
       {
@@ -319,7 +349,7 @@ export const module03Lessons: Record<string, LessonContent> = {
             label: "Subspace Projection Operator",
             tex: String.raw`P_k = W_k W_k^\top \in \mathbb{R}^{p \times p}`,
             caption:
-              "P_k is a symmetric, idempotent matrix (P_k^2 = P_k) that projects any vector in \\mathbb{R}^p onto the k-dimensional principal subspace.",
+              "$P_k$ is a symmetric, idempotent matrix ($P_k^2 = P_k$) that projects any vector in $\\mathbb{R}^p$ onto the $k$-dimensional principal subspace.",
           },
         ],
       },
@@ -335,9 +365,9 @@ export const module03Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "Forward score: z = W_k^T x_c. Backward reconstruction: \\hat{x}_c = W_k z.",
-      "P_k = W_k W_k^T is the orthogonal projection operator onto the principal subspace.",
-      "The reconstruction error vector e = x_c - \\hat{x}_c is guaranteed to be orthogonal to the projection subspace.",
+      "Forward score: $\\mathbf{z} = W_k^\\top \\mathbf{x}_c$. Backward reconstruction: $\\hat{\\mathbf{x}}_c = W_k \\mathbf{z}$.",
+      "$P_k = W_k W_k^\\top$ is the orthogonal projection operator onto the principal subspace.",
+      "The reconstruction error vector $\\mathbf{e} = \\mathbf{x}_c - \\hat{\\mathbf{x}}_c$ is guaranteed to be orthogonal to the projection subspace.",
     ],
   },
 
@@ -345,24 +375,23 @@ export const module03Lessons: Record<string, LessonContent> = {
     slug: "information-loss-during-dimensionality-reduction",
     title: "Information loss during dimensionality reduction",
     introduction:
-      "When we discard $p - k$ principal components, we discard the variance associated with those axes. Quantifying this information loss allows engineers to balance data compression against signal fidelity.",
+      "When we discard $p - k$ principal components, we discard the variance associated with those axes. Quantifying this information loss via explained variance and Frobenius reconstruction error allows engineers to balance data compression against signal fidelity.",
     objectives: [
       "Quantify information loss in terms of discarded eigenvalues.",
-      "Formulate Mean Squared Reconstruction Error (MSRE).",
-      "Prove that MSRE equals the sum of discarded eigenvalues.",
-      "Analyze the trade-off between dimensionality reduction and accuracy.",
+      "Distinguish Explained Variance Ratio (relative share) from Reconstruction Error ($\\|X_c - \\hat{X}_c\\|_F^2$).",
+      "Prove that Frobenius reconstruction error equals $(n - 1)$ times the sum of discarded eigenvalues.",
+      "Analyze how reducing $k$ affects both retained variance and reconstruction quality.",
     ],
     sections: [
       {
-        title: "Mathematical Formulation of Information Loss",
+        title: "Explained Variance vs Information Loss",
         paragraphs: [
-          "Let the total variance of the dataset be $V_{\\text{total}} = \\sum_{j=1}^p \\lambda_j = \\operatorname{tr}(\\Sigma)$.",
-          "When retaining the top $k$ components, the retained variance is $V_k = \\sum_{j=1}^k \\lambda_j$. The information loss is the discarded variance:",
+          "Let the total variance of the dataset be $V_{\\text{total}} = \\sum_{j=1}^p \\lambda_j = \\operatorname{tr}(\\Sigma)$. When retaining the top $k$ components, the retained variance share is $\\text{Cumulative EVR}(k) = \\frac{\\sum_{j=1}^k \\lambda_j}{\\sum_{j=1}^p \\lambda_j}$, and the discarded variance fraction is:",
         ],
         equations: [
           {
             label: "Information Loss Proportion",
-            tex: String.raw`\text{Loss} = 1 - \frac{\sum_{j=1}^k \lambda_j}{\sum_{j=1}^p \lambda_j} = \frac{\sum_{j=k+1}^p \lambda_j}{\sum_{j=1}^p \lambda_j}`,
+            tex: String.raw`\text{Loss} = 1 - \sum_{i=1}^k \operatorname{EVR}_i = \frac{\sum_{j=k+1}^p \lambda_j}{\sum_{j=1}^p \lambda_j}`,
             caption:
               "Information loss is the ratio of discarded eigenvalues to the total sum of all eigenvalues.",
           },
@@ -371,16 +400,16 @@ export const module03Lessons: Record<string, LessonContent> = {
       {
         title: "Reconstruction Error Equivalence",
         paragraphs: [
-          "The Mean Squared Reconstruction Error across all $n$ observations is:",
-          "$$\\text{MSRE} = \\frac{1}{n-1} \\sum_{i=1}^n \\|\\mathbf{x}_{i,c} - \\hat{\\mathbf{x}}_{i,c}\\|^2 = \\sum_{j=k+1}^p \\lambda_j$$",
-          "This mathematical identity shows that the average squared reconstruction error is exactly equal to the sum of the discarded eigenvalues. When discarded eigenvalues are tiny (close to 0), reconstruction error is negligible.",
+          "Whereas **Explained Variance Ratio** is a dimensionless normalized proportion in $[0, 1]$, **Reconstruction Error** measures absolute geometric discrepancy in original squared feature units using the squared Frobenius norm $\\|X_c - \\hat{X}_c\\|_F^2$:",
+          "$$\\|X_c - \\hat{X}_c\\|_F^2 = \\sum_{i=1}^n \\|\\mathbf{x}_{i,c} - \\hat{\\mathbf{x}}_{i,c}\\|_2^2 = (n - 1) \\sum_{j=k+1}^p \\lambda_j$$",
+          "Equivalently, dividing by $n - 1$ recovers the sum of discarded eigenvalues ($\\sum_{j=k+1}^p \\lambda_j$), and dividing by $n$ gives the sample Mean Squared Error ($\\text{MSE} = \\frac{n-1}{n}\\sum_{j=k+1}^p \\lambda_j$). Reducing $k$ monotonically decreases $\\text{Cumulative EVR}(k)$ and increases reconstruction error, until $k = p$ yields exact zero reconstruction error.",
         ],
       },
     ],
     takeaways: [
-      "Information loss directly equals the sum of the discarded eigenvalues \\sum_{j=k+1}^p \\lambda_j.",
-      "Mean squared reconstruction error is minimized by selecting the largest eigenvalues.",
-      "Retaining components that account for 90-95% of total variance typically preserves the vast majority of useful signal.",
+      "Discarded variance proportion equals $1 - \\operatorname{Cumulative\\ EVR}(k) = \\frac{\\sum_{j=k+1}^p \\lambda_j}{\\sum_{i=1}^p \\lambda_i}$.",
+      "Total squared reconstruction error is $\\|X_c - \\hat{X}_c\\|_F^2 = (n - 1)\\sum_{j=k+1}^p \\lambda_j$.",
+      "Maximizing retained variance and minimizing Frobenius reconstruction error are mathematically equivalent.",
     ],
   },
 
@@ -391,7 +420,7 @@ export const module03Lessons: Record<string, LessonContent> = {
       "Explained variance measures the absolute amount of variance captured by each principal component. It is measured in the squared units of the feature space and equals the corresponding eigenvalue.",
     objectives: [
       "Define explained variance mathematically.",
-      "Understand the equality between explained variance and eigenvalue: Var(Z_j) = \\lambda_j.",
+      "Understand the equality between explained variance and eigenvalue: $\\operatorname{Var}(Z_j) = \\lambda_j$.",
       "Verify the conservation of total variance: sum of eigenvalues equals trace of covariance matrix.",
       "Interpret explained variance across unscaled vs standardized datasets.",
     ],
@@ -408,15 +437,15 @@ export const module03Lessons: Record<string, LessonContent> = {
             label: "Conservation of Total Variance",
             tex: String.raw`\operatorname{tr}(\Sigma) = \sum_{j=1}^p \operatorname{Var}(X_j) = \operatorname{tr}(W \Lambda W^\top) = \operatorname{tr}(\Lambda W^\top W) = \operatorname{tr}(\Lambda) = \sum_{j=1}^p \lambda_j`,
             caption:
-              "The total variance in the original features is completely conserved across all p principal components. PCA redistributes variance; it does not create or destroy it.",
+              "The total variance in the original features is completely conserved across all $p$ principal components. PCA redistributes variance; it does not create or destroy it.",
           },
         ],
       },
     ],
     takeaways: [
-      "Explained variance of component j equals eigenvalue \\lambda_j.",
-      "Total variance is preserved: \\sum Var(X_j) = \\sum \\lambda_j.",
-      "For standardized data, each original feature has variance 1, so total variance equals p.",
+      "Explained variance of component $j$ equals eigenvalue $\\lambda_j$.",
+      "Total variance is conserved: $\\sum \\operatorname{Var}(X_j) = \\sum \\lambda_j$.",
+      "For standardized data, each original feature has variance $1$, so total variance equals $p$.",
     ],
   },
 
@@ -441,34 +470,34 @@ export const module03Lessons: Record<string, LessonContent> = {
         equations: [
           {
             label: "Individual Explained Variance Ratio",
-            tex: String.raw`\operatorname{EVR}_j = \frac{\lambda_j}{\sum_{i=1}^p \lambda_i} = \frac{\lambda_j}{\operatorname{tr}(\Sigma)} \in [0, 1]`,
+            tex: String.raw`\operatorname{EVR}_i = \frac{\lambda_i}{\sum_{j=1}^p \lambda_j} = \frac{\lambda_i}{\operatorname{tr}(\Sigma)} \in [0, 1]`,
             caption:
-              "EVR represents the fraction of total dataset variance captured by component j.",
+              "$\\operatorname{EVR}_i$ represents the fraction of total dataset variance captured by component $i$.",
           },
           {
             label: "Cumulative Explained Variance Ratio",
-            tex: String.raw`\operatorname{Cumulative\_EVR}_k = \sum_{j=1}^k \operatorname{EVR}_j = \frac{\sum_{j=1}^k \lambda_j}{\sum_{i=1}^p \lambda_i}`,
+            tex: String.raw`\operatorname{Cumulative\_EVR}(k) = \sum_{i=1}^k \operatorname{EVR}_i = \frac{\sum_{i=1}^k \lambda_i}{\sum_{j=1}^p \lambda_j}`,
             caption:
-              "Cumulative EVR indicates the total proportion of variance retained when reducing from p dimensions to k dimensions.",
+              "Cumulative EVR indicates the total proportion of variance retained when reducing from $p$ dimensions to $k$ dimensions.",
           },
         ],
       },
       {
         title: "Example Calculation",
         paragraphs: [
-          "Suppose a 4-feature dataset (like Iris) yields eigenvalues $\\lambda = [4.22, 0.24, 0.08, 0.02]$.",
+          "Suppose a 4-feature dataset yields eigenvalues $\\lambda = [4.22, 0.24, 0.08, 0.02]$.",
           "• Total variance $= 4.22 + 0.24 + 0.08 + 0.02 = 4.56$.",
-          "• $\\operatorname{EVR}_1 = 4.22 / 4.56 = 0.9254$ ($92.54\\%$).",
-          "• $\\operatorname{EVR}_2 = 0.24 / 4.56 = 0.0526$ ($5.26\\%$).",
-          "• $\\operatorname{Cumulative\\_EVR}_2 = 92.54\\% + 5.26\\% = 97.80\\%$.",
-          "By retaining just 2 components ($k = 2$), we preserve $97.8\\%$ of all information while halving the feature dimension from 4 to 2.",
+          "• $\\operatorname{EVR}_1 = 4.22 / 4.56 \\approx 0.9254$ ($92.54\\%$).",
+          "• $\\operatorname{EVR}_2 = 0.24 / 4.56 \\approx 0.0526$ ($5.26\\%$).",
+          "• $\\operatorname{Cumulative\\_EVR}(2) = (4.22 + 0.24) / 4.56 \\approx 0.9781$ ($97.81\\%$).",
+          "By retaining just 2 components ($k = 2$), we preserve $97.81\\%$ of total variance while halving the feature dimension from $4$ to $2$.",
         ],
       },
     ],
     takeaways: [
       "EVR normalizes eigenvalues by total variance to represent percentage of variance captured.",
-      "Cumulative EVR sums individual ratios to measure total preserved variance for k components.",
-      "EVR provides an objective basis for setting dimensionality reduction thresholds.",
+      "Cumulative EVR sums individual ratios to measure total preserved variance for $k$ components.",
+      "EVR provides a quantitative basis for dimensionality reduction thresholds alongside downstream validation.",
     ],
   },
 
@@ -476,29 +505,72 @@ export const module03Lessons: Record<string, LessonContent> = {
     slug: "choosing-the-number-of-components",
     title: "Choosing the number of components",
     introduction:
-      "Selecting the number of principal components $k$ is one of the most critical decisions when applying PCA. We examine four systematic, industry-standard criteria for selecting an optimal $k$.",
+      "Selecting the number of principal components $k$ is one of the most critical decisions when applying PCA. We examine four systematic criteria—including Scree Plots, Cumulative EVR, Kaiser–Guttman, and Cross-Validation—and explain why visual elbow heuristics require caution.",
     objectives: [
-      "Construct and interpret a Scree Plot to find the elbow point.",
-      "Apply cumulative explained variance thresholds (e.g., 90% or 95%).",
-      "Understand the Kaiser-Guttman criterion (eigenvalue > 1 for standardized data).",
-      "Use downstream model cross-validation to select k empirically.",
+      "Construct and interpret a Scree Plot to locate candidate elbow points.",
+      "Understand why the elbow method is subjective when eigenvalue decay is smooth.",
+      "Apply cumulative explained variance thresholds (e.g., $90\\%$ or $95\\%$) and the Kaiser–Guttman rule.",
+      "Use downstream model cross-validation to select $k$ empirically for supervised tasks.",
     ],
     sections: [
       {
         title: "The Four Standard Selection Criteria",
         paragraphs: [
-          "1. **The Scree Plot (Elbow Method)**: Plot the eigenvalues $\\lambda_j$ against the component index $j$. Look for an 'elbow' where the steep decline flattens into a horizontal scree of negligible noise components. Retain components up to the elbow.",
-          "2. **Cumulative Variance Threshold**: Set a target threshold for retained information (commonly $80\\%$, $90\\%$, or $95\\%$). Choose the smallest integer $k$ such that $\\operatorname{Cumulative\\_EVR}_k \\ge \\text{Threshold}$.",
-          "3. **Kaiser-Guttman Rule**: For standardized data (correlation matrix), each original variable has variance 1. Any principal component with eigenvalue $\\lambda_j < 1$ explains less variance than a single raw feature. The Kaiser rule retains only components with $\\lambda_j > 1$.",
-          "4. **Downstream Cross-Validation**: If PCA serves as a preprocessor for a supervised model (e.g., Ridge regression or Random Forest), treat $k$ as a hyperparameter and tune it using k-fold cross-validation.",
+          "1. **The Scree Plot (Elbow Method)**: Plot the eigenvalues $\\lambda_j$ (or $\\operatorname{EVR}_j$) in descending order against component index $j$. Look for an 'elbow' where a sharp drop transitions into a flat tail ('scree'). **Subjectivity warning:** Real-world datasets often display a smooth exponential decay with no sharp bend, or multiple subtle bends, causing different analysts to disagree on the cutoff.",
+          "2. **Cumulative Explained Variance Threshold**: Set a target variance retention bound (commonly $80\\%$, $90\\%$, or $95\\%$). Choose the smallest integer $k$ satisfying $\\operatorname{Cumulative\\ EVR}(k) \\ge \\text{Threshold}$.",
+          "3. **Kaiser–Guttman Rule**: Strictly for standardized correlation-based PCA, each feature has unit variance ($1.0$). The Kaiser rule retains components with $\\lambda_j > 1$, reasoning they explain more variance than a single raw standardized variable.",
+          "4. **Downstream Cross-Validation**: When PCA precedes a supervised model (e.g., Logistic Regression or Ridge), treat $k$ as a hyperparameter and optimize out-of-fold validation error directly.",
         ],
+      },
+      {
+        title: "Worked Scree Numerical Example",
+        paragraphs: [
+          "Consider a standardized 5-feature survey ($p = 5$, total variance $= 5.00$) yielding sorted eigenvalues $\\lambda = [2.65, 1.35, 0.55, 0.28, 0.17]$:",
+        ],
+        tables: [
+          {
+            caption:
+              "Scree eigenvalues, individual EVR, and cumulative EVR for the 5-feature example.",
+            headers: [
+              "Component",
+              "Eigenvalue ($\\lambda_i$)",
+              "Individual EVR",
+              "Cumulative EVR",
+              "Criterion Assessment",
+            ],
+            rows: [
+              ["PC1", "2.65", "53.0%", "53.0%", "Dominant factor ($\\lambda_1 > 1$)"],
+              [
+                "PC2",
+                "1.35",
+                "27.0%",
+                "80.0%",
+                "Second strong factor ($\\lambda_2 > 1$, clear $80\\%$ cutoff)",
+              ],
+              [
+                "PC3",
+                "0.55",
+                "11.0%",
+                "91.0%",
+                "Moderate drop—needed to reach $90\\%$ cumulative EVR",
+              ],
+              ["PC4", "0.28", "5.6%", "96.6%", "Shallow tail—needed for $95\\%$ cumulative EVR"],
+              ["PC5", "0.17", "3.4%", "100.0%", "Residual minor variance"],
+            ],
+          },
+        ],
+        callout: {
+          type: "note",
+          title: "Why Criteria Can Disagree",
+          text: "Both the Kaiser rule ($\\lambda > 1$) and an $80\\%$ cumulative threshold suggest $k = 2$, whereas a $90\\%$ cumulative threshold requires $k = 3$ and visually inspecting the curve reveals drops at both $j=2$ and $j=3$. Combine cumulative EVR with cross-validation whenever downstream prediction accuracy matters.",
+        },
       },
     ],
     takeaways: [
-      "Scree plots identify the elbow where eigenvalue drop-off transitions into noise.",
-      "Cumulative variance thresholds (e.g. 95%) provide a guaranteed bound on information retention.",
-      "Kaiser-Guttman rule retains components with \\lambda > 1 for standardized features.",
-      "Cross-validation provides the most rigorous selection when PCA feeds a downstream predictive model.",
+      "Scree plots visualize eigenvalue decay; the elbow marks where slopes flatten, though gradual curves make elbow selection subjective.",
+      "Cumulative variance thresholds (e.g., $90\\%$–$95\\%$) give transparent retention guarantees.",
+      "Kaiser–Guttman ($\\lambda_j > 1$) applies only to correlation-based (standardized) PCA.",
+      "Cross-validation is the gold standard for choosing $k$ when feeding a supervised predictor.",
     ],
   },
 };

@@ -56,23 +56,23 @@ export const module01Lessons: Record<string, LessonContent> = {
       {
         title: "Core Mechanics and Assumptions",
         paragraphs: [
-          "PCA makes specific mathematical assumptions about the data structure:",
+          "PCA makes specific structural assumptions about the data:",
           "• **Linearity**: The underlying subspace is flat (hyperplane). Nonlinear manifolds (such as a Swiss Roll or concentric spheres) cannot be unrolled by linear PCA.",
-          "• **Variance Equals Information**: Dimensions with large sample variance are treated as meaningful signal, whereas directions with negligible variance are treated as noise.",
-          "• **Orthogonality**: Principal components are strictly orthogonal to one another, guaranteeing zero linear correlation between the transformed coordinates.",
+          "• **High Variance as a Signal Proxy**: PCA ranks axes strictly by sample variance. It assumes large-variance directions carry dominant structure, whereas small-variance directions are treated as minor variation—an unsupervised heuristic that does not guarantee predictive relevance for a target label.",
+          "• **Orthogonality**: Principal components are mutually orthogonal, ensuring zero sample linear correlation between transformed scores ($\\operatorname{Cov}(Z_j, Z_m) = 0$ for $j \\neq m$), though not necessarily statistical independence unless variables are jointly Gaussian.",
         ],
         callout: {
           type: "note",
           title: "Synthetic Features",
-          text: "Principal components are not a subset of original features. They are linear combinations of all p original features. Hence, while PCA reduces dimensionality, it creates new synthetic axes.",
+          text: "Principal components are not a subset of original features. They are linear combinations of all $p$ original features. Hence, while PCA reduces dimensionality, it creates new synthetic axes.",
         },
       },
     ],
     takeaways: [
-      "PCA is an unsupervised, linear technique that transforms p correlated features into k uncorrelated components.",
-      "The first principal component aligns with the direction of maximal variance in the centered data.",
-      "Maximizing captured variance is mathematically equivalent to minimizing mean squared reconstruction error.",
-      "Because PCA is linear, it cannot capture complex nonlinear manifolds without kernel extensions.",
+      "PCA is an unsupervised, linear technique that transforms $p$ correlated features into $k$ uncorrelated principal component scores.",
+      "The first principal component aligns with the direction of maximal sample variance in the centered data.",
+      "Maximizing captured variance is mathematically equivalent to minimizing total squared reconstruction error.",
+      "Because PCA is linear, it cannot capture complex nonlinear manifolds without kernel or manifold extensions.",
     ],
   },
 
@@ -114,13 +114,13 @@ export const module01Lessons: Record<string, LessonContent> = {
             label: "Variance Inflation in Linear Models",
             tex: String.raw`\operatorname{Var}(\hat{\boldsymbol{\beta}}) = \sigma^2 (X^\top X)^{-1}`,
             caption:
-              "When columns of X are linearly dependent, det(X^T X) approaches 0, causing the elements of (X^T X)^{-1} and estimation variance to explode.",
+              "When columns of $X$ are linearly dependent, $\\det(X^\\top X)$ approaches $0$, causing the elements of $(X^\\top X)^{-1}$ and estimation variance to explode.",
           },
         ],
         callout: {
           type: "tip",
-          title: "Orthogonal Coordinates",
-          text: "PCA projects data onto orthogonal eigenvectors, ensuring the transformed design matrix Z satisfies Z^T Z = \\Lambda (a diagonal matrix). This completely eliminates multicollinearity.",
+          title: "Orthogonal Component Scores",
+          text: "PCA projects data onto orthogonal eigenvectors so the resulting component scores $Z = X_c W$ satisfy $\\frac{1}{n-1}Z^\\top Z = \\Lambda$ (diagonal, zero pairwise covariance). However, uncorrelatedness is not statistical independence, PCA does not make the original features independent, and truncating to $k < p$ components can still discard predictive low-variance directions.",
         },
       },
       {
@@ -167,7 +167,7 @@ export const module01Lessons: Record<string, LessonContent> = {
             label: "Signal Plus Noise Model",
             tex: String.raw`X = X_{\text{signal}} + \mathcal{E}, \quad \text{where } \operatorname{rank}(X_{\text{signal}}) = k \ll p`,
             caption:
-              "Signal is concentrated along high-variance principal axes, while random Gaussian noise disperses uniformly across all p orthogonal directions.",
+              "Signal is concentrated along high-variance principal axes, while random Gaussian noise disperses uniformly across all $p$ orthogonal directions.",
           },
         ],
       },
@@ -175,7 +175,7 @@ export const module01Lessons: Record<string, LessonContent> = {
         title: "The Human Visualization Barrier",
         paragraphs: [
           "Human perception is restricted to 2D plots and 3D spatial models. When working with 50-dimensional genomic or economic data, direct visual inspection is impossible.",
-          "By projecting observations onto the first two or three principal components ($z_1, z_2, z_3$), PCA creates a 2D or 3D scatter plot that preserves the maximal possible proportion of original pairwise Euclidean distances.",
+          "By projecting observations onto the first two or three principal components ($z_1, z_2, z_3$), PCA constructs the optimal linear 2D or 3D subspace under the minimum squared reconstruction-error (and maximum total variance) criterion. Unlike manifold or distance-stress methods (such as MDS, t-SNE, or UMAP), PCA does not directly optimize preservation of local neighborhoods or individual pairwise distances.",
         ],
       },
     ],
@@ -204,7 +204,7 @@ export const module01Lessons: Record<string, LessonContent> = {
           "PCA is characterized by four primary properties:",
           "1. **Unsupervised**: It operates strictly on the input matrix $X \\in \\mathbb{R}^{n \\times p}$. It has no access to target labels $y$ or response variables. It discovers patterns purely from the covariance structure of the predictors.",
           "2. **Linear**: The mapping from input space to latent space is a linear projection: $\\mathbf{z} = W^\\top (\\mathbf{x} - \\boldsymbol{\\mu})$. It does not twist, fold, or warp the space nonlinearly.",
-          "3. **Deterministic**: For a given dataset, the covariance matrix $\\Sigma$ is unique. Its eigen-decomposition produces unique eigenvalues and, up to sign flips $(\\pm \\mathbf{w}_j)$, unique orthogonal eigenvectors.",
+          "3. **Deterministic (Up to Sign or Repeated Eigenvalues)**: For a given dataset, the sample covariance matrix $\\Sigma$ and its eigenvalues are unique. When eigenvalues are distinct, each unit eigenvector direction is unique up to a sign flip ($\\pm \\mathbf{w}_j$). When eigenvalues repeat ($\\lambda_i = \\lambda_j$), individual eigenvectors inside the shared eigenspace are not unique—any orthonormal basis of that eigenspace is equally valid—though the eigenspace itself remains uniquely defined.",
           "4. **Feature Extraction (not Selection)**: Feature selection picks a subset of the original columns $\\{x_1, x_4\\}$. Feature extraction synthesizes entirely new coordinates $z_j = \\sum_{m=1}^p w_{mj} x_m$ using weighted combinations of all features.",
         ],
       },
@@ -270,7 +270,7 @@ export const module01Lessons: Record<string, LessonContent> = {
             label: "PCA vs LDA Optimization Criterion",
             tex: String.raw`\text{PCA: } \max_{\mathbf{w}} \mathbf{w}^\top \Sigma \mathbf{w} \quad \text{vs} \quad \text{LDA: } \max_{\mathbf{w}} \frac{\mathbf{w}^\top S_B \mathbf{w}}{\mathbf{w}^\top S_W \mathbf{w}}`,
             caption:
-              "PCA maximizes total sample covariance \\Sigma. LDA maximizes the ratio of between-class scatter S_B to within-class scatter S_W.",
+              "PCA maximizes total sample covariance $\\Sigma$. LDA maximizes the ratio of between-class scatter $S_B$ to within-class scatter $S_W$.",
           },
         ],
       },
@@ -312,7 +312,7 @@ export const module01Lessons: Record<string, LessonContent> = {
             label: "Forward Projection to Latent Space",
             tex: String.raw`Z = X_c W_k = \begin{pmatrix} \mathbf{x}_{1,c}^\top \\ \vdots \\ \mathbf{x}_{n,c}^\top \end{pmatrix} \begin{pmatrix} \mathbf{w}_1 & \mathbf{w}_2 & \dots & \mathbf{w}_k \end{pmatrix} \in \mathbb{R}^{n \\times k}`,
             caption:
-              "Each row \\mathbf{z}_i^\\top of matrix Z represents the coordinates of observation i in the new k-dimensional orthogonal coordinate system.",
+              "Each row $\\mathbf{z}_i^\\top$ of matrix $Z$ represents the coordinates of observation $i$ in the new $k$-dimensional orthogonal coordinate system.",
           },
         ],
       },
@@ -326,15 +326,15 @@ export const module01Lessons: Record<string, LessonContent> = {
             label: "Reconstruction Formula",
             tex: String.raw`\hat{X} = Z W_k^\top + \mathbf{1}_n \boldsymbol{\mu}^\top = X_c W_k W_k^\top + \mathbf{1}_n \boldsymbol{\mu}^\top`,
             caption:
-              "The matrix P = W_k W_k^\\top is the orthogonal projection operator in \\mathbb{R}^p onto the k-dimensional principal subspace.",
+              "The matrix $P = W_k W_k^\\top$ is the orthogonal projection operator in $\\mathbb{R}^p$ onto the $k$-dimensional principal subspace.",
           },
         ],
       },
     ],
     takeaways: [
-      "Dimensionality reduction projects vectors from \\mathbb{R}^p onto an optimal k-dimensional subspace \\mathbb{R}^k.",
-      "The projection matrix W_k contains the top k orthonormal eigenvectors as columns.",
-      "Reconstruction \\hat{X} projects coordinates back to the original p features, leaving an orthogonal residual error.",
+      "Dimensionality reduction projects vectors from $\\mathbb{R}^p$ onto an optimal $k$-dimensional subspace $\\mathbb{R}^k$.",
+      "The projection matrix $W_k$ contains the top $k$ orthonormal eigenvectors as columns.",
+      "Reconstruction $\\hat{X}$ maps reduced coordinates back to the original $p$ features, leaving an orthogonal residual error.",
     ],
   },
 
@@ -376,7 +376,7 @@ export const module01Lessons: Record<string, LessonContent> = {
     takeaways: [
       "In computer vision, PCA compresses high-resolution pixel matrices into compact eigenface vectors.",
       "In quantitative finance, the first three principal components isolate interest rate level, slope, and curvature.",
-      "In bioinformatics, PCA resolves severe p >> n challenges, clustering biological samples and detecting experimental batch artifacts.",
+      "In bioinformatics, PCA resolves severe $p \\gg n$ challenges, clustering biological samples and detecting experimental batch artifacts.",
     ],
   },
 
@@ -414,7 +414,7 @@ export const module01Lessons: Record<string, LessonContent> = {
         callout: {
           type: "tip",
           title: "Pre-Modeling Check",
-          text: "Calculate the Pearson correlation matrix of your features. If all absolute correlations |r| < 0.2, PCA will yield little compression benefit because features share minimal linear variance.",
+          text: "Calculate the Pearson correlation matrix of your features. If all pairwise correlations satisfy $|r| < 0.2$, PCA will yield little compression benefit because features share minimal linear variance.",
         },
       },
     ],

@@ -165,7 +165,7 @@ export const module02Lessons: Record<string, LessonContent> = {
             label: "Geometric Dot Product",
             tex: String.raw`\mathbf{u}^\top \mathbf{v} = \|\mathbf{u}\|_2 \|\mathbf{v}\|_2 \cos \theta \implies \cos \theta = \frac{\mathbf{u}^\top \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2}`,
             caption:
-              "When \\theta = 90^\\circ (\\pi/2 radians), \\cos \\theta = 0, meaning \\mathbf{u}^\\top \\mathbf{v} = 0 (orthogonality).",
+              "When $\\theta = 90^\\circ$ ($\\pi/2$ radians), $\\cos \\theta = 0$, meaning $\\mathbf{u}^\\top \\mathbf{v} = 0$ (orthogonality).",
           },
         ],
       },
@@ -180,7 +180,7 @@ export const module02Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "The dot product algebraically sums element-wise products and geometrically equals ||u|| ||v|| cos(\\theta).",
+      "The dot product algebraically sums element-wise products and geometrically equals $\\|\\mathbf{u}\\|_2 \\|\\mathbf{v}\\|_2 \\cos(\\theta)$.",
       "Two vectors are orthogonal if and only if their dot product is zero.",
       "Sample covariance is directly computed as a normalized dot product of mean-centered feature vectors.",
     ],
@@ -226,14 +226,14 @@ export const module02Lessons: Record<string, LessonContent> = {
         callout: {
           type: "note",
           title: "Unit Norm Constraint in PCA",
-          text: "When searching for the direction of maximum variance, we must constrain ||w|| = 1. Without this constraint, variance Var(Xw) = w^T \\Sigma w could be made arbitrarily large simply by scaling w to infinity.",
+          text: "When searching for the direction of maximum variance, we must constrain $\\|\\mathbf{w}\\| = 1$. Without this constraint, variance $\\operatorname{Var}(X\\mathbf{w}) = \\mathbf{w}^\\top \\Sigma \\mathbf{w}$ could be made arbitrarily large simply by scaling $\\mathbf{w}$ to infinity.",
         },
       },
     ],
     takeaways: [
-      "The Euclidean norm ||v||_2 measures geometric length using the square root of sum of squares.",
-      "A unit vector has length 1 and specifies a pure direction.",
-      "PCA enforces ||w_j|| = 1 so that variance maximization seeks true directions rather than artificial scalar inflations.",
+      "The Euclidean norm $\\|\\mathbf{v}\\|_2$ measures geometric length using the square root of sum of squares.",
+      "A unit vector has length $1$ and specifies a pure direction.",
+      "PCA enforces $\\|\\mathbf{w}_j\\| = 1$ so that variance maximization seeks true directions rather than artificial scalar inflations.",
     ],
   },
 
@@ -260,7 +260,7 @@ export const module02Lessons: Record<string, LessonContent> = {
             label: "Orthogonality Condition for Projection",
             tex: String.raw`\mathbf{w}^\top (\mathbf{x} - z \mathbf{w}) = 0 \implies \mathbf{w}^\top \mathbf{x} - z(\mathbf{w}^\top \mathbf{w}) = 0 \implies z = \frac{\mathbf{w}^\top \mathbf{x}}{\|\mathbf{w}\|_2^2}`,
             caption:
-              "When w is normalized (||w|| = 1), the scalar projection coordinate simplifies directly to z = w^T x.",
+              "When $\\mathbf{w}$ is normalized ($\\|\\mathbf{w}\\|_2 = 1$), the scalar projection coordinate simplifies directly to $z = \\mathbf{w}^\\top \\mathbf{x}$.",
           },
         ],
       },
@@ -274,9 +274,9 @@ export const module02Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "Projecting onto a unit vector w yields a scalar coordinate z = w^T x.",
-      "The reconstructed point in original space is \\hat{x} = z w.",
-      "The error vector e = x - \\hat{x} is strictly perpendicular to the projection line.",
+      "Projecting onto a unit vector $\\mathbf{w}$ yields a scalar coordinate $z = \\mathbf{w}^\\top \\mathbf{x}$.",
+      "The reconstructed point in original space is $\\hat{\\mathbf{x}} = z \\mathbf{w}$.",
+      "The error vector $\\mathbf{e} = \\mathbf{x} - \\hat{\\mathbf{x}}$ is strictly perpendicular to the projection line.",
     ],
   },
 
@@ -351,9 +351,9 @@ export const module02Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "Matrix product AB requires inner dimensions to match: (m x p) * (p x k) = (m x k).",
-      "Matrix multiplication is associative A(BC) = (AB)C, but generally NOT commutative AB \\neq BA.",
-      "Z = X_c W_k simultaneously computes all sample projections across k components.",
+      "Matrix product $AB$ requires inner dimensions to match: $(m \\times p) \\cdot (p \\times k) = (m \\times k)$.",
+      "Matrix multiplication is associative $A(BC) = (AB)C$, but generally NOT commutative $AB \\neq BA$.",
+      "$Z = X_c W_k$ simultaneously computes all sample projections across $k$ components.",
     ],
   },
 
@@ -378,7 +378,7 @@ export const module02Lessons: Record<string, LessonContent> = {
           {
             label: "Identity Matrix Definition",
             tex: String.raw`I_p = \begin{pmatrix} 1 & 0 & \cdots & 0 \\ 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \end{pmatrix}, \quad I_{ij} = \delta_{ij} = \begin{cases} 1 & \text{if } i = j \\ 0 & \text{if } i \neq j \end{cases}`,
-            caption: "Here \\delta_{ij} is the Kronecker delta function.",
+            caption: "Here $\\delta_{ij}$ is the Kronecker delta function.",
           },
         ],
       },
@@ -392,9 +392,9 @@ export const module02Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "The identity matrix I is the neutral element for matrix multiplication: AI = IA = A.",
-      "Its columns form the standard orthonormal Cartesian basis vectors e_1, ..., e_p.",
-      "In eigen-decomposition, \\lambda I converts scalar eigenvalues into compatible diagonal matrices.",
+      "The identity matrix $I$ is the neutral element for matrix multiplication: $AI = IA = A$.",
+      "Its columns form the standard orthonormal Cartesian basis vectors $\\mathbf{e}_1, \\dots, \\mathbf{e}_p$.",
+      "In eigen-decomposition, $\\lambda I$ converts scalar eigenvalues into compatible diagonal matrices.",
     ],
   },
 
@@ -419,7 +419,7 @@ export const module02Lessons: Record<string, LessonContent> = {
           {
             label: "Fundamental Transpose Identities",
             tex: String.raw`(A^\top)^\top = A, \quad (A + B)^\top = A^\top + B^\top, \quad (AB)^\top = B^\top A^\top`,
-            caption: "Note the order reversal in matrix products: (AB)^T = B^T A^T.",
+            caption: "Note the order reversal in matrix products: $(AB)^\\top = B^\\top A^\\top$.",
           },
         ],
       },
@@ -434,9 +434,9 @@ export const module02Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "Transposing swaps rows and columns: (A^T)_{ji} = A_{ij}.",
-      "The product transpose identity reverses order: (AB)^T = B^T A^T.",
-      "The covariance matrix \\Sigma is always symmetric, guaranteeing real eigenvalues and orthogonal eigenvectors.",
+      "Transposing swaps rows and columns: $(A^\\top)_{ji} = A_{ij}$.",
+      "The product transpose identity reverses order: $(AB)^\\top = B^\\top A^\\top$.",
+      "The covariance matrix $\\Sigma$ is always symmetric, guaranteeing real eigenvalues and orthogonal eigenvectors.",
     ],
   },
 
@@ -446,9 +446,9 @@ export const module02Lessons: Record<string, LessonContent> = {
     introduction:
       "Statistical foundations are as essential to PCA as linear algebra. Mean measures the central location of a feature distribution, while variance measures its dispersion or spread.",
     objectives: [
-      "Calculate the sample mean vector \\boldsymbol{\\mu} and understand mean centering.",
-      "Define sample variance and the role of Bessel's correction (n - 1).",
-      "Understand why PCA interprets variance as information signal.",
+      "Calculate the sample mean vector $\\boldsymbol{\\mu}$ and understand mean centering.",
+      "Define sample variance and the role of Bessel's correction ($n - 1$).",
+      "Understand how PCA uses variance as a spread criterion.",
       "Calculate variance using vector dot product notation.",
     ],
     sections: [
@@ -476,20 +476,20 @@ export const module02Lessons: Record<string, LessonContent> = {
             label: "Sample Variance Formula",
             tex: String.raw`s^2 = \frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})^2 = \frac{1}{n-1} \mathbf{x}_c^\top \mathbf{x}_c`,
             caption:
-              "The divisor n - 1 (Bessel's correction) corrects for bias when estimating the population variance from a sample.",
+              "The divisor $n - 1$ (Bessel's correction) corrects for bias when estimating the population variance from a sample.",
           },
         ],
         callout: {
-          type: "note",
-          title: "Variance as Information",
-          text: "If a feature has zero variance, every sample has identical values, providing zero discriminative power. High variance indicates dynamic variation across samples, which PCA aims to preserve.",
+          type: "misconception",
+          title: "Variance Measures Spread, Not Target Importance",
+          text: "If a feature has zero variance, every sample has identical values, providing zero variation. High variance indicates wide spread across samples—which PCA prioritizes—but does not guarantee that a feature is predictive of a downstream classification or regression target.",
         },
       },
     ],
     takeaways: [
       "Sample mean defines the center of mass; mean centering shifts the origin to this point.",
-      "Sample variance measures dispersion and is computed as \\frac{1}{n-1} x_c^T x_c.",
-      "PCA equates high variance with meaningful signal and low variance with noise.",
+      "Sample variance measures dispersion and is computed as $\\frac{1}{n-1} \\mathbf{x}_c^\\top \\mathbf{x}_c$.",
+      "PCA seeks directions of maximum variance, though low-variance directions can still carry critical predictive signal.",
     ],
   },
 
@@ -499,39 +499,48 @@ export const module02Lessons: Record<string, LessonContent> = {
     introduction:
       "While variance measures the spread of a single variable, covariance quantifies the degree to which two variables vary together linearly. Covariance is the mathematical core of Principal Component Analysis.",
     objectives: [
-      "Define sample covariance mathematically and intuitively.",
+      "Define population covariance $\\operatorname{Cov}(X, Y) = \\mathbb{E}[(X - \\mathbb{E}[X])(Y - \\mathbb{E}[Y])]$ and sample covariance.",
       "Distinguish between positive, negative, and zero covariance.",
-      "Connect covariance to Pearson correlation.",
-      "Understand why eliminating covariance corresponds to decorrelating features.",
+      "Understand why uncorrelatedness ($\\operatorname{Cov}(X, Y) = 0$) does not generally imply statistical independence.",
+      "Recognize the Gaussian condition under which uncorrelatedness implies independence.",
     ],
     sections: [
       {
         title: "Mathematical Definition",
         paragraphs: [
-          "Given two feature vectors $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^n$ with sample means $\\bar{x}$ and $\\bar{y}$, their sample covariance $\\operatorname{Cov}(X, Y)$ is defined as:",
+          "For two random variables $X$ and $Y$, population covariance is defined as:",
+          "$$\\operatorname{Cov}(X, Y) = \\mathbb{E}\\left[(X - \\mathbb{E}[X])(Y - \\mathbb{E}[Y])\\right]$$",
+          "Given finite sample vectors $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^n$ with sample means $\\bar{x}$ and $\\bar{y}$, sample covariance uses Bessel's correction ($n - 1$):",
         ],
         equations: [
           {
             label: "Sample Covariance Formula",
             tex: String.raw`\operatorname{Cov}(X, Y) = \frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) = \frac{1}{n-1} \mathbf{x}_c^\top \mathbf{y}_c`,
-            caption: "Covariance is the dot product of two mean-centered vectors divided by n - 1.",
+            caption:
+              "Covariance is the dot product of two mean-centered vectors divided by $n - 1$.",
           },
         ],
       },
       {
-        title: "Intuitive Interpretation of Signs",
+        title: "Uncorrelatedness vs Statistical Independence",
         paragraphs: [
-          "• **Positive Covariance ($> 0$)**: When $x$ is above its mean, $y$ tends to be above its mean (direct relationship).",
-          "• **Negative Covariance ($< 0$)**: When $x$ is above its mean, $y$ tends to be below its mean (inverse relationship).",
-          "• **Zero Covariance ($= 0$)**: No linear relationship exists between $x$ and $y$. The features are linearly uncorrelated.",
-          "Note that $\\operatorname{Cov}(X, X) = \\operatorname{Var}(X)$. The covariance of a variable with itself is simply its variance.",
+          "• **Positive Covariance ($> 0$)**: Larger values of $X$ tend to pair with larger values of $Y$.",
+          "• **Negative Covariance ($< 0$)**: Larger values of $X$ tend to pair with smaller values of $Y$.",
+          "• **Zero Covariance ($\\operatorname{Cov}(X, Y) = 0$)**: $X$ and $Y$ are **uncorrelated**—there is zero *linear* association between them.",
+          "Crucially, **$\\operatorname{Cov}(X, Y) = 0$ does not generally imply statistical independence**. For example, if $X \\sim \\operatorname{Uniform}(-1, 1)$ and $Y = X^2$, then $\\mathbb{E}[X] = 0$ and $\\operatorname{Cov}(X, Y) = \\mathbb{E}[X^3] = 0$, so $X$ and $Y$ are uncorrelated—yet $Y$ is completely determined by $X$ ($X$ and $Y$ are strongly dependent).",
+          "Because PCA diagonalizes the sample covariance matrix, it guarantees **uncorrelated principal component scores**, not statistically independent components. Only under the additional assumption that variables are **jointly Gaussian** does zero covariance guarantee statistical independence.",
         ],
+        callout: {
+          type: "misconception",
+          title: "Uncorrelated ≠ Independent",
+          text: "Standard PCA removes linear covariance ($\\operatorname{Cov}(Z_j, Z_m) = 0$). It cannot detect or remove nonlinear dependencies (such as $Z_2 = Z_1^2$), unless the underlying distribution is jointly Gaussian.",
+        },
       },
     ],
     takeaways: [
-      "Covariance measures joint linear variability between two continuous variables.",
-      "It is positive when variables increase together and negative when they move in opposite directions.",
-      "PCA seeks a new coordinate system where all pairwise covariances between distinct components are zero.",
+      "Population covariance is $\\operatorname{Cov}(X, Y) = \\mathbb{E}[(X - \\mathbb{E}[X])(Y - \\mathbb{E}[Y])]$.",
+      "Uncorrelated variables satisfy $\\operatorname{Cov}(X, Y) = 0$, which does not imply statistical independence in general.",
+      "PCA produces uncorrelated scores; under an additional jointly Gaussian assumption, uncorrelated components are statistically independent.",
     ],
   },
 
@@ -541,10 +550,10 @@ export const module02Lessons: Record<string, LessonContent> = {
     introduction:
       "The sample covariance matrix generalizes variance and covariance to $p$ dimensions. It organizes all feature variances along its main diagonal and all pairwise covariances in its off-diagonal entries.",
     objectives: [
-      "Construct the p x p sample covariance matrix \\Sigma from mean-centered data.",
+      "Construct the $p \\times p$ sample covariance matrix $\\Sigma$ from mean-centered data.",
       "Analyze structural properties: symmetry, diagonal entries, and off-diagonal entries.",
       "Prove that the covariance matrix is positive semi-definite.",
-      "Express the covariance matrix compactly as \\Sigma = \\frac{1}{n-1} X_c^T X_c.",
+      "Express the covariance matrix compactly as $\\Sigma = \\frac{1}{n-1} X_c^\\top X_c$.",
     ],
     sections: [
       {
@@ -573,15 +582,15 @@ export const module02Lessons: Record<string, LessonContent> = {
             label: "Positive Semi-Definite Proof",
             tex: String.raw`\mathbf{v}^\top \Sigma \mathbf{v} = \mathbf{v}^\top \left( \frac{1}{n-1} X_c^\top X_c \right) \mathbf{v} = \frac{1}{n-1} (X_c \mathbf{v})^\top (X_c \mathbf{v}) = \frac{1}{n-1} \|X_c \mathbf{v}\|_2^2 \ge 0`,
             caption:
-              "Because the squared Euclidean norm is non-negative, \\mathbf{v}^\\top \\Sigma \\mathbf{v} \\ge 0 for all \\mathbf{v}. Hence, all eigenvalues of \\Sigma are real and non-negative (\\lambda_i \\ge 0).",
+              "Because the squared Euclidean norm is non-negative, $\\mathbf{v}^\\top \\Sigma \\mathbf{v} \\ge 0$ for all $\\mathbf{v}$. Hence, all eigenvalues of $\\Sigma$ are real and non-negative ($\\lambda_i \\ge 0$).",
           },
         ],
       },
     ],
     takeaways: [
-      "\\Sigma is a p x p symmetric matrix computed as \\frac{1}{n-1} X_c^T X_c.",
+      "$\\Sigma$ is a $p \\times p$ symmetric matrix computed as $\\frac{1}{n-1} X_c^\\top X_c$.",
       "Diagonal entries are feature variances; off-diagonals are pairwise covariances.",
-      "\\Sigma is positive semi-definite, guaranteeing that all its eigenvalues are non-negative real numbers.",
+      "$\\Sigma$ is positive semi-definite, guaranteeing that all its eigenvalues are non-negative real numbers.",
     ],
   },
 
@@ -591,41 +600,78 @@ export const module02Lessons: Record<string, LessonContent> = {
     introduction:
       "Feature scaling is the most critical preprocessing step in Principal Component Analysis. Without proper scaling, features with large numeric scales dominate the variance calculations, rendering PCA ineffective.",
     objectives: [
-      "Compare Z-score standardization and Min-Max normalization.",
-      "Understand why PCA is sensitive to feature scale.",
-      "Prove that applying PCA to standardized data is equivalent to eigen-decomposing the correlation matrix.",
-      "Identify the rare scenarios where raw unscaled covariance PCA is justified.",
+      "Distinguish mean centering ($X_c = X - \\mathbf{1}_n \\boldsymbol{\\mu}^\\top$) from Z-score standardization ($Z = (X - \\mu)/\\sigma$).",
+      "Contrast covariance-based PCA with correlation-based PCA.",
+      "Understand when mean centering alone is sufficient vs when standardization is required.",
+      "Recognize why standardization can sometimes erase meaningful scale differences or amplify noise.",
     ],
     sections: [
       {
-        title: "Mathematical Formulations",
+        title: "Mean Centering vs Standardization",
         paragraphs: [
-          "• **Z-score Standardization (StandardScaler)**: Centers data at mean 0 with standard deviation 1:",
-          "$$z = \\frac{x - \\mu}{\\sigma}$$",
-          "• **Min-Max Normalization (MinMaxScaler)**: Rescales data to a fixed interval, typically $[0, 1]$:",
-          "$$x' = \\frac{x - x_{\\min}}{x_{\\max} - x_{\\min}}$$",
+          "Two preprocessing transformations play fundamentally different roles in PCA:",
+          "• **Mean Centering (Covariance-Based PCA)**: Shifts each feature to zero mean while retaining its original units and relative variance:",
+          "$$X_{\\text{centered}} = X - \\mathbf{1}_n \\boldsymbol{\\mu}^\\top$$",
+          "• **Z-score Standardization (Correlation-Based PCA)**: Shifts each feature to zero mean *and* divides by its standard deviation $\\sigma_j$, forcing unit variance ($s_j^2 = 1$) across all columns:",
+          "$$Z = \\frac{X - \\mu}{\\sigma}$$",
+          "Standardization is equivalent to performing PCA on the Pearson correlation matrix $R$ instead of the raw sample covariance matrix $\\Sigma$.",
         ],
       },
       {
-        title: "Why Standardization is Vital for PCA",
+        title: "When to Standardize vs When to Center Only",
         paragraphs: [
-          "Variance is proportional to the square of feature units. Consider a dataset with two features: **Salary in USD** (variance $\\approx 10^8$) and **Age in years** (variance $\\approx 10^2$).",
-          "If unstandardized PCA is applied, the first principal component will align almost $100\\%$ with Salary simply because of its arbitrary unit of measurement, entirely ignoring Age regardless of how informative Age may be.",
+          "**Practical Unit Comparison**: Consider an employee dataset with **Annual Salary in USD** ($\\mu = 75{,}000$, $\\sigma = 20{,}000$, variance $= 4 \\times 10^8$) and **Age in years** ($\\mu = 38$, $\\sigma = 10$, variance $= 100$). In unstandardized covariance-based PCA, Salary accounts for $99.99997\\%$ of total variance solely because USD numbers are larger than years. Measuring Salary in *thousands of USD* ($\\sigma = 20$) completely alters the eigenvectors! Standardization removes this arbitrary unit dependency.",
+          "**When Mean Centering Alone is Sufficient**: When all features share identical units and relative variance carries genuine physical importance—such as spectral wavelengths in identical reflectance units, pixel intensities in $[0, 1]$, or $(x, y, z)$ spatial coordinates in millimeters.",
+          "**When Standardization Removes Meaningful Scale**: If $9$ features measure pure sensor noise ($\\sigma_{\\text{noise}} = 0.01$) and $1$ feature carries a large true signal ($\\sigma_{\\text{signal}} = 5.0$), standardizing rescales every noisy feature to variance $1.0$, artificially boosting tiny noise fluctuations so they compete equally with the real signal.",
+        ],
+        tables: [
+          {
+            caption:
+              "Comparison of Mean Centering (Covariance PCA) vs Z-Score Standardization (Correlation PCA).",
+            headers: ["Criterion", "Mean Centering Only", "Z-Score Standardization"],
+            rows: [
+              [
+                "Formula",
+                "$X_c = X - \\mathbf{1}_n\\boldsymbol{\\mu}^\\top$",
+                "$Z_{ij} = (x_{ij} - \\mu_j)/\\sigma_j$",
+              ],
+              [
+                "Matrix Decomposed",
+                "Sample Covariance Matrix $\\Sigma$",
+                "Pearson Correlation Matrix $R$",
+              ],
+              [
+                "Feature Units",
+                "Preserved (must be commensurate)",
+                "Removed (unitless, variance $= 1$)",
+              ],
+              [
+                "Appropriate When",
+                "Features share units and relative spread is informative",
+                "Features measure different physical units (USD vs years vs kg)",
+              ],
+              [
+                "Key Risk",
+                "Large-scale units dominate PC1 arbitrarily",
+                "Can amplify low-variance noise columns to unit variance",
+              ],
+            ],
+          },
         ],
         equations: [
           {
             label: "Covariance of Standardized Data equals Correlation",
             tex: String.raw`\Sigma_{\text{standardized}} = R = \begin{pmatrix} 1 & r_{12} & \cdots & r_{1p} \\ r_{21} & 1 & \cdots & r_{2p} \\ \vdots & \vdots & \ddots & \vdots \\ r_{p1} & r_{p2} & \cdots & 1 \end{pmatrix}`,
             caption:
-              "Standardizing features puts all variables on an equal footing where each feature has unit variance s_j^2 = 1.",
+              "Standardizing features puts all variables on an equal footing where each feature has unit variance $s_j^2 = 1$.",
           },
         ],
       },
     ],
     takeaways: [
-      "PCA maximizes variance, making it completely sensitive to the choice of measurement units.",
-      "Z-score standardization ensures each variable contributes equally (initial variance = 1).",
-      "Eigen-decomposition of the standardized covariance matrix is identical to eigen-decomposition of the correlation matrix.",
+      "Mean centering ($X_c = X - \\mathbf{1}_n\\boldsymbol{\\mu}^\\top$) suffices when all features share commensurate units and variance magnitude is meaningful.",
+      "Standardization ($Z = (X - \\mu)/\\sigma$) corresponds to correlation-based PCA and is required when features have heterogeneous units.",
+      "Avoid blind standardization when low-variance columns represent pure noise whose amplitude should remain small.",
     ],
   },
 
@@ -635,9 +681,9 @@ export const module02Lessons: Record<string, LessonContent> = {
     introduction:
       "Eigenvalues quantify the amount of variance captured along each principal direction. In PCA, the magnitude of each eigenvalue directly reveals how much information that principal component preserves.",
     objectives: [
-      "Define eigenvalues via the characteristic equation det(A - \\lambda I) = 0.",
-      "Derive eigenvalues algebraically for a 2x2 matrix.",
-      "Interpret eigenvalues as variance along eigenvector directions: \\lambda_j = Var(z_j).",
+      "Define eigenvalues via the characteristic equation $\\det(A - \\lambda I) = 0$.",
+      "Derive eigenvalues algebraically for a $2 \\times 2$ matrix.",
+      "Interpret eigenvalues as variance along eigenvector directions: $\\lambda_j = \\operatorname{Var}(z_j)$.",
       "Understand fundamental properties: trace equality and non-negativity.",
     ],
     sections: [
@@ -652,7 +698,7 @@ export const module02Lessons: Record<string, LessonContent> = {
             label: "Characteristic Equation",
             tex: String.raw`p(\lambda) = \det(A - \lambda I) = 0`,
             caption:
-              "p(\\lambda) is a p-th degree polynomial in \\lambda. Its roots are the eigenvalues of matrix A.",
+              "$p(\\lambda)$ is a $p$-th degree polynomial in $\\lambda$. Its roots are the eigenvalues of matrix $A$.",
           },
         ],
       },
@@ -672,9 +718,9 @@ export const module02Lessons: Record<string, LessonContent> = {
       },
     ],
     takeaways: [
-      "Eigenvalues \\lambda are the roots of the characteristic polynomial det(\\Sigma - \\lambda I) = 0.",
-      "In PCA, each eigenvalue \\lambda_j equals the variance of the data projected onto component j.",
-      "The sum of all eigenvalues equals the sum of original feature variances (trace of \\Sigma).",
+      "Eigenvalues $\\lambda$ are the roots of the characteristic polynomial $\\det(\\Sigma - \\lambda I) = 0$.",
+      "In PCA, each eigenvalue $\\lambda_j$ equals the variance of the data projected onto component $j$.",
+      "The sum of all eigenvalues equals the sum of original feature variances (trace of $\\Sigma$).",
     ],
   },
 
@@ -687,7 +733,7 @@ export const module02Lessons: Record<string, LessonContent> = {
       "Define eigenvectors geometrically and algebraically.",
       "Solve for eigenvectors given known eigenvalues using the null space equation.",
       "Normalize eigenvectors to unit length.",
-      "Understand sign ambiguity and why +/- w are equally valid principal axes.",
+      "Understand eigenvector uniqueness conditions (distinct vs repeated eigenvalues) and sign ambiguity.",
     ],
     sections: [
       {
@@ -702,23 +748,22 @@ export const module02Lessons: Record<string, LessonContent> = {
         ],
       },
       {
-        title: "Sign Ambiguity (Reflection Invariance)",
+        title: "Eigenvector Uniqueness & Sign Ambiguity",
         paragraphs: [
-          "If $\\Sigma \\mathbf{w} = \\lambda \\mathbf{w}$, then multiplying both sides by $-1$ gives:",
-          "$$\\Sigma (-\\mathbf{w}) = \\lambda (-\\mathbf{w})$$",
-          "Both $+\\mathbf{w}$ and $-\\mathbf{w}$ are mathematically valid unit eigenvectors pointing in opposite directions along the exact same geometric axis. Different software packages (e.g., NumPy vs MATLAB vs R) may return eigenvectors with opposite signs; both are fully correct.",
+          "**1. Distinct Eigenvalues**: When an eigenvalue $\\lambda_j$ is distinct (algebraic multiplicity $1$), its 1D eigenspace is unique, and the unit eigenvector direction is unique **up to sign**: if $\\Sigma \\mathbf{w} = \\lambda \\mathbf{w}$, then $\\Sigma(-\\mathbf{w}) = \\lambda(-\\mathbf{w})$. Both $+\\mathbf{w}$ and $-\\mathbf{w}$ lie along the identical principal axis, so libraries such as NumPy and Scikit-learn may return opposite signs (`svd_flip` enforces deterministic largest-magnitude positive sign).",
+          "**2. Repeated Eigenvalues**: When eigenvalues are equal (e.g., $\\lambda_1 = \\lambda_2$ for circularly symmetric/isotropic data), individual eigenvectors inside that higher-dimensional eigenspace are **not unique**—any orthogonal rotation of basis vectors within that subspace gives valid eigenvectors. However, the **eigenspace itself** remains uniquely defined.",
         ],
         callout: {
           type: "tip",
-          title: "Sign Conventions",
-          text: "Scikit-learn applies deterministic sign flipping (svd_flip) to enforce that the component loading with the largest absolute value is always positive, ensuring consistent reproducible outputs.",
+          title: "Practical Sign Conventions",
+          text: "Scikit-learn applies deterministic sign flipping (`svd_flip`) to enforce that the component entry with largest absolute value is positive, ensuring reproducible outputs across runs.",
         },
       },
     ],
     takeaways: [
-      "Eigenvectors define the directions of the principal components.",
-      "They are computed by finding the non-trivial null space of \\Sigma - \\lambda I.",
-      "Eigenvector orientation has inherent sign ambiguity (+/- w represent the exact same line of action).",
+      "Eigenvectors define the directions of the principal components via the null space of $\\Sigma - \\lambda I$.",
+      "Distinct eigenvalues yield unit eigenvectors unique up to a sign flip ($\\pm \\mathbf{w}$).",
+      "Repeated eigenvalues yield non-unique individual eigenvectors inside a uniquely defined eigenspace.",
     ],
   },
 
@@ -728,10 +773,10 @@ export const module02Lessons: Record<string, LessonContent> = {
     introduction:
       "Matrix decomposition factorizes a matrix into canonical components that reveal its fundamental geometric properties. PCA can be executed via Eigen-Decomposition of the covariance matrix or via Singular Value Decomposition (SVD) of the data matrix.",
     objectives: [
-      "Formulate the Spectral Decomposition theorem for real symmetric matrices: \\Sigma = Q \\Lambda Q^T.",
-      "Formulate Singular Value Decomposition (SVD): X = U S V^T.",
-      "Derive the exact mathematical equivalence between SVD of X and eigen-decomposition of \\Sigma.",
-      "Understand why modern libraries use SVD for numerical precision.",
+      "Formulate the Spectral Decomposition theorem for real symmetric matrices: $\\Sigma = Q \\Lambda Q^\\top$.",
+      "Formulate Singular Value Decomposition (SVD): $X_c = U \\Sigma_{\\text{svd}} V^\\top$.",
+      "Derive the exact mathematical equivalence between SVD of $X_c$ and eigen-decomposition of $\\Sigma$.",
+      "Understand why practical PCA implementations favor SVD over covariance eigendecomposition.",
     ],
     sections: [
       {
@@ -744,41 +789,74 @@ export const module02Lessons: Record<string, LessonContent> = {
             label: "Spectral Decomposition",
             tex: String.raw`\Sigma = Q \Lambda Q^\top = \sum_{j=1}^p \lambda_j \mathbf{w}_j \mathbf{w}_j^\top`,
             caption:
-              "Here Q = [\\mathbf{w}_1, \\dots, \\mathbf{w}_p] is orthogonal (Q^T Q = I), and \\Lambda = \\operatorname{diag}(\\lambda_1, \\dots, \\lambda_p) contains eigenvalues in descending order.",
+              "Here $Q = [\\mathbf{w}_1, \\dots, \\mathbf{w}_p]$ is orthogonal ($Q^\\top Q = I$), and $\\Lambda = \\operatorname{diag}(\\lambda_1, \\dots, \\lambda_p)$ contains eigenvalues in descending order.",
           },
         ],
       },
       {
         title: "Singular Value Decomposition (SVD)",
         paragraphs: [
-          "Any real matrix $X_c \\in \\mathbb{R}^{n \\times p}$ can be decomposed into SVD factors.",
-          "Examining the product $X_c^\\top X_c$ reveals the direct bridge between SVD and PCA:",
-          "$$X_c^\\top X_c = (U S V^\\top)^\\top (U S V^\\top) = V S^\\top U^\\top U S V^\\top = V S^\\top S V^\\top = V S^2 V^\\top$$",
-          "Dividing by $n-1$:",
-          "$$\\Sigma = \\frac{1}{n-1} X_c^\\top X_c = V \\left( \\frac{S^2}{n-1} \\right) V^\\top$$",
-          "Thus:",
-          "1. The right singular vectors $V$ are precisely the principal component eigenvectors $W$ ($V = W$).",
-          "2. The singular values $s_j$ relate to eigenvalues via $\\lambda_j = \\frac{s_j^2}{n-1}$.",
+          "Rather than explicitly forming $\\Sigma = \\frac{1}{n-1} X_c^\\top X_c$, any real mean-centered matrix $X_c \\in \\mathbb{R}^{n \\times p}$ can be factored directly via Singular Value Decomposition:",
+          "Examining the product $X_c^\\top X_c$ proves their exact mathematical equivalence:",
+          "$$X_c^\\top X_c = (U \\Sigma_{\\text{svd}} V^\\top)^\\top (U \\Sigma_{\\text{svd}} V^\\top) = V \\Sigma_{\\text{svd}}^\\top U^\\top U \\Sigma_{\\text{svd}} V^\\top = V \\Sigma_{\\text{svd}}^2 V^\\top$$",
+          "Dividing by $n - 1$ gives the sample covariance matrix:",
+          "$$\\Sigma = \\frac{1}{n-1} X_c^\\top X_c = V \\left( \\frac{\\Sigma_{\\text{svd}}^2}{n-1} \\right) V^\\top$$",
+          "Consequently, the right singular vectors $V$ match the principal component eigenvectors $W$, and each covariance eigenvalue $\\lambda_i$ satisfies $\\lambda_i = \\frac{\\sigma_i^2}{n - 1}$, where $\\sigma_i$ is the $i$-th singular value.",
         ],
         equations: [
           {
             label: "Singular Value Decomposition",
-            tex: String.raw`X_c = U S V^\top`,
+            tex: String.raw`X_{\text{centered}} = U \Sigma_{\text{svd}} V^\top, \quad \lambda_i = \frac{\sigma_i^2}{n - 1}`,
+            where: [
+              {
+                symbol: String.raw`U \in \mathbb{R}^{n \times n}`,
+                description:
+                  "Orthogonal matrix whose columns are left singular vectors (proportional to projected scores).",
+              },
+              {
+                symbol: String.raw`\Sigma_{\text{svd}} \in \mathbb{R}^{n \times p}`,
+                description:
+                  "Rectangular diagonal matrix containing non-negative singular values $\\sigma_1 \\ge \\sigma_2 \\ge \\dots \\ge 0$.",
+              },
+              {
+                symbol: String.raw`V \in \mathbb{R}^{p \times p}`,
+                description:
+                  "Orthogonal matrix whose columns are right singular vectors (equal to PCA eigenvectors).",
+              },
+            ],
+          },
+        ],
+        tables: [
+          {
             caption:
-              "U \\in \\mathbb{R}^{n \\times n} (left singular vectors), S \\in \\mathbb{R}^{n \\times p} (singular values \\sigma_j), and V \\in \\mathbb{R}^{p \\times p} (right singular vectors).",
+              "Comparison of Covariance Eigendecomposition and Direct SVD for computing PCA.",
+            headers: ["Approach", "Description", "Numerical & Computational Behavior"],
+            rows: [
+              [
+                "Covariance Eigendecomposition",
+                "Explicitly forms $\\Sigma = \\frac{1}{n-1} X_c^\\top X_c$ ($p \\times p$) and computes $\\Sigma V = V \\Lambda$.",
+                "Squares condition number ($\\kappa(\\Sigma) = \\kappa(X_c)^2$), losing floating-point precision; requires $\\mathcal{O}(np^2 + p^3)$.",
+              ],
+              [
+                "SVD",
+                "Directly decomposes the mean-centered data matrix $X_c = U \\Sigma_{\\text{svd}} V^\\top$ without forming $X_c^\\top X_c$.",
+                "Preserves condition number $\\kappa(X_c)$ for superior numerical stability; efficient for both $n \\gg p$ and $p \\gg n$ (used by `sklearn.decomposition.PCA`).",
+              ],
+            ],
           },
         ],
         callout: {
           type: "tip",
-          title: "Numerical Stability",
-          text: "Computing \\Sigma = \\frac{1}{n-1} X_c^T X_c squares condition numbers, leading to loss of precision. Scikit-learn computes PCA directly on X_c using SVD (via LAPACK gesdd) without ever forming the covariance matrix explicitly.",
+          title: "Why Libraries Use SVD",
+          text: "Forming $\\Sigma = \\frac{1}{n-1} X_c^\\top X_c$ squares the matrix condition number, squandering numerical precision on collinear features. `sklearn.decomposition.PCA` uses direct SVD routines (LAPACK `gesdd` or randomized SVD) on $X_c$ to obtain identical principal directions and eigenvalues $\\lambda_i = \\sigma_i^2 / (n - 1)$ with higher accuracy.",
         },
       },
     ],
     takeaways: [
-      "Spectral decomposition diagonalizes \\Sigma = Q \\Lambda Q^T.",
-      "Singular Value Decomposition factorizes X_c = U S V^T directly.",
-      "Right singular vectors V equal eigenvectors W, and singular values relate via \\lambda_j = s_j^2 / (n - 1).",
+      "Spectral decomposition diagonalizes symmetric covariance as $\\Sigma = Q \\Lambda Q^\\top$.",
+      "SVD decomposes centered data directly: $X_{\\text{centered}} = U \\Sigma_{\\text{svd}} V^\\top$.",
+      "Right singular vectors $V$ equal principal directions, and eigenvalues follow $\\lambda_i = \\sigma_i^2 / (n - 1)$.",
+      "Practical libraries prefer SVD because it avoids squaring the condition number of $X_c$.",
     ],
   },
 

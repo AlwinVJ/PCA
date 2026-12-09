@@ -80,14 +80,14 @@ export const module07Lessons: Record<string, LessonContent> = {
             label: "Dual Gram Matrix Trick",
             tex: String.raw`X_c X_c^\top \mathbf{u}_j = \gamma_j \mathbf{u}_j \implies X_c^\top (X_c X_c^\top \mathbf{u}_j) = \gamma_j (X_c^\top \mathbf{u}_j) \implies (X_c^\top X_c) (X_c^\top \mathbf{u}_j) = \gamma_j (X_c^\top \mathbf{u}_j)`,
             caption:
-              "The eigenvectors of the massive covariance matrix are simply \\mathbf{w}_j = \\frac{1}{\\sqrt{\\gamma_j}} X_c^\\top \\mathbf{u}_j, obtained with negligible computational cost.",
+              "The eigenvectors of the massive covariance matrix are simply $\\mathbf{w}_j = \\frac{1}{\\sqrt{\\gamma_j}} X_c^\\top \\mathbf{u}_j$, obtained with negligible computational cost.",
           },
         ],
       },
     ],
     takeaways: [
-      "When p >> n, the intrinsic rank of the dataset is bounded by n - 1.",
-      "The dual Gram matrix trick computes PCA via an n x n matrix rather than a p x p matrix.",
+      "When $p \\gg n$, the intrinsic rank of the centered dataset is bounded by $n - 1$.",
+      "The dual Gram matrix trick computes PCA via an $n \\times n$ matrix rather than a $p \\times p$ matrix.",
       "This enables efficient PCA on genomic, spectrometry, and text datasets with tens of thousands of features.",
     ],
   },
@@ -96,27 +96,30 @@ export const module07Lessons: Record<string, LessonContent> = {
     slug: "multicollinearity",
     title: "Multicollinearity",
     introduction:
-      "Multicollinearity occurs when multiple predictors in a regression model are highly linearly correlated, inflating standard errors and rendering individual coefficient estimates unreliable. PCA eliminates multicollinearity completely.",
+      "Multicollinearity occurs when multiple predictors in a regression model are highly linearly correlated, inflating standard errors and rendering individual coefficient estimates unstable. Covariance-based PCA constructs orthogonal component scores that are linearly uncorrelated.",
     objectives: [
       "Understand Variance Inflation Factor (VIF) and the symptoms of severe collinearity.",
-      "Prove mathematically that principal components have zero correlation.",
-      "Implement Principal Component Regression (PCR) to stabilize regression models.",
+      "Verify mathematically that covariance-based principal component scores have zero pairwise covariance.",
+      "Understand the limits: uncorrelatedness is not independence, original features remain unchanged, and truncating $k < p$ may discard signal.",
     ],
     sections: [
       {
-        title: "Eliminating Variance Inflation",
+        title: "Decorrelating Transformed Scores in Regression",
         paragraphs: [
-          "When features are correlated, the Variance Inflation Factor for feature $j$ is $\\text{VIF}_j = \\frac{1}{1 - R_j^2}$. A VIF exceeding 5 to 10 indicates severe multicollinearity.",
-          "Because PCA projects data onto orthogonal eigenvectors $W$, the covariance matrix of the transformed scores $Z = X_c W$ is strictly diagonal:",
+          "When original features are collinear, the Variance Inflation Factor for feature $j$ is $\\text{VIF}_j = \\frac{1}{1 - R_j^2}$. High VIF destabilizes OLS estimators.",
+          "When principal component scores $Z = X_c W$ are constructed via covariance-based PCA, the covariance matrix of $Z$ is strictly diagonal:",
           "$$\\operatorname{Cov}(Z_j, Z_m) = 0 \\quad \\text{for all } j \\neq m$$",
-          "Every transformed feature has a VIF of exactly 1.0. Regressing target $y$ on the principal components (Principal Component Regression - PCR) completely eliminates coefficient variance inflation.",
+          "This makes the transformed score columns linearly uncorrelated (pairwise $\\text{VIF} = 1.0$), stabilizing regression conditioning in Principal Component Regression (PCR). However, practitioners must keep three caveats in mind:",
+          "1. **Uncorrelatedness is not statistical independence**: Scores satisfy $\\operatorname{Cov}(Z_j, Z_m) = 0$, but nonlinear dependencies can remain unless variables are jointly Gaussian.",
+          "2. **Transforms the feature space**: PCA creates new synthetic coordinates $Z$; it does **not** make the original raw features independent.",
+          "3. **Truncation can lose predictive signal**: Retaining $k < p$ components may discard low-variance directions that happen to be strongly predictive of $y$.",
         ],
       },
     ],
     takeaways: [
-      "Multicollinearity destabilizes regression models by inflating standard errors.",
-      "Principal component scores have exactly zero pairwise correlation (VIF = 1.0).",
-      "Principal Component Regression provides stable, well-conditioned coefficient estimates.",
+      "Principal component scores constructed via covariance-based PCA are linearly uncorrelated ($\\operatorname{Cov}(Z_j, Z_m) = 0$).",
+      "Uncorrelatedness is not statistical independence, and PCA transforms coordinates rather than making raw features independent.",
+      "Truncating components may discard low-variance predictive signal, so evaluate PCR via cross-validation.",
     ],
   },
 
@@ -124,25 +127,25 @@ export const module07Lessons: Record<string, LessonContent> = {
     slug: "data-visualization",
     title: "Data visualization",
     introduction:
-      "Visual exploration is the primary step of exploratory data analysis. PCA provides the mathematically optimal 2D and 3D linear projection for inspecting high-dimensional sample distributions.",
+      "Visual exploration is a common first step in exploratory data analysis. PCA provides the optimal 2D or 3D linear subspace under the maximum-variance and minimum squared reconstruction-error criteria.",
     objectives: [
-      "Understand why 2D PCA plots preserve maximal pairwise Euclidean distance.",
+      "Understand what 2D PCA projections optimize (retained variance and Frobenius reconstruction error).",
+      "Contrast PCA linear projections with methods that directly optimize pairwise-distance or neighborhood preservation.",
       "Identify clusters, outliers, and batch effects in visual scatter plots.",
-      "Construct biplots combining sample projections with feature loading vectors.",
     ],
     sections: [
       {
-        title: "Optimal 2D Projection Geometry",
+        title: "Optimal Linear Subspace Projection vs Distance-Preserving Methods",
         paragraphs: [
-          "By the Eckart-Young-Mirsky theorem, projecting data onto the first two principal components ($z_1, z_2$) minimizes the sum of squared distances between original points and their projected shadows among all possible 2D linear planes.",
-          "This ensures that if two clusters are cleanly separated in the original 50-dimensional space, they are as likely as possible to remain visibly separated in the 2D PCA projection.",
+          "By the Eckart–Young–Mirsky theorem, projecting centered data onto the first two principal components ($z_1, z_2$) minimizes the total squared reconstruction error $\\|X_c - \\hat{X}_c\\|_F^2$ and maximizes total retained variance across all possible 2D linear planes.",
+          "Notice that PCA does **not** directly optimize preservation of local neighborhoods or individual pairwise distances. When preserving local cluster topology or pairwise distance ratios is the primary objective, nonlinear or distance-stress techniques such as **t-SNE**, **UMAP**, or **MDS** are purpose-built alternatives.",
         ],
       },
     ],
     takeaways: [
-      "PCA provides the best linear 2D shadow of high-dimensional data.",
-      "It enables visual detection of natural clusters, outliers, and data collection artifacts.",
-      "Always inspect explained variance ratios of PC1 and PC2 to evaluate visualization fidelity.",
+      "PCA provides the optimal 2D linear shadow under the minimum squared reconstruction-error criterion.",
+      "PCA does not explicitly optimize local neighborhood or individual pairwise-distance preservation.",
+      "Always inspect explained variance ratios of PC1 and PC2 to assess how much total spread the 2D plot captures.",
     ],
   },
 
